@@ -256,14 +256,7 @@
   }
 }
 
-/* 글자 표시 (E 캠퍼스혁신파크 등): '번' 대신 장소 이름이 항상 보임 */
+/* 글자 표시 (E 캠퍼스혁신파크 등): 다른 번호와 같은 모양, '번'만 붙이지 않음 */
 .map-no__num.is-letter::after {
   content: none;
-}
-.map-no:has(.is-letter) {
-  background: rgba(214, 40, 40, 0.88);
-}
-.map-no:has(.is-letter) .map-no__name {
-  max-width: 160px;
-  padding-right: 7px;
 }
