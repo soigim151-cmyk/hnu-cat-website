@@ -16,7 +16,7 @@ export const BUILDING_NUMBERS = [
   { no: '13', name: '행정동', px: 596, py: 150 },
   { no: '15', name: '종합운동장', px: 284, py: 436 },
   { no: '16', name: '종합상황실 (정문)', px: 703, py: 643 },
-  { no: 'E', name: '캠퍼스혁신파크', px: 572, py: 494, letter: true }, // 지도 사진에 건물 합성 (예전 사진엔 주차장)
+  { no: 'E', name: '캠퍼스혁신파크', px: 570, py: 402, letter: true }, // 지도 사진에 건물 합성 (예전 사진엔 주차장)
   { no: '21', name: '디자인 팩토리', px: 1156, py: 352 },
   { no: '23', name: '학생군사교육단', px: 269, py: 219 },
   { no: '26', name: '정성균선교관', px: 1082, py: 298 },
