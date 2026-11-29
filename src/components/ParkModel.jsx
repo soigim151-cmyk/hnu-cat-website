@@ -19,11 +19,11 @@ export const PARK = {
 
 // 색: 벽(흰색) · 층 사이 유리(파란 회색) · 지붕(밝은 회색) · 태양광 패널(남색)
 const COLORS = {
-  roof: new Color('#e3e4e2'),
-  wall: new Color('#f4f3ef'),
-  glass: new Color('#5b82a3'),
-  soffit: new Color('#c9d0d6'),
-  pv: new Color('#2b3f60'),
+  roof: new Color('#e6e6e3'),
+  wall: new Color('#eeeeea'),
+  glass: new Color('#d3dce2') /* 벽과 거의 같게 → 층 구분이 은은하게 */,
+  soffit: new Color('#eeeeea'),
+  pv: new Color('#506282'),
 }
 // 층 높이 (모델 좌표): [y, 1=바닥 윗면 / 0=슬래브 아랫면] → 그 사이 벽면이 유리인지 판단
 const LEVELS = [[-0.29,0],[-0.285,0],[-0.28,0],[-0.28,1],[-0.275,1],[-0.265,0],[-0.26,1],[-0.245,0],[-0.24,1],[-0.225,0],[-0.22,0],[-0.22,1],[-0.21,0],[-0.205,1],[-0.2,1],[-0.19,0],[-0.185,1],[-0.175,0],[-0.17,1],[-0.16,0],[-0.145,1],[-0.135,1],[-0.13,0],[-0.125,1],[-0.12,0],[-0.115,1],[-0.11,0],[-0.11,1],[-0.105,1],[-0.1,0],[-0.095,1],[-0.09,0],[-0.085,1],[-0.08,0],[-0.075,1],[-0.07,0],[-0.065,0],[-0.065,1],[-0.06,0],[-0.055,0],[-0.055,1],[-0.05,1],[-0.045,0],[-0.045,1],[-0.04,0],[-0.04,1],[-0.035,0],[-0.035,1],[-0.03,0],[-0.03,1],[-0.025,0],[-0.025,1],[-0.015,0],[-0.005,1],[0.0,1],[0.005,0],[0.005,1],[0.01,1],[0.015,0],[0.015,1],[0.02,1],[0.025,0],[0.025,1],[0.03,1],[0.035,0],[0.045,0],[0.06,1],[0.065,1],[0.07,0],[0.075,1],[0.08,0],[0.085,0],[0.09,1],[0.095,0],[0.1,1],[0.105,0],[0.11,1],[0.12,0],[0.14,1],[0.145,1],[0.155,0],[0.155,1],[0.16,1],[0.165,0],[0.17,0],[0.175,1],[0.18,0],[0.185,1],[0.19,0],[0.195,0],[0.21,1],[0.215,1],[0.22,1],[0.23,1],[0.235,1],[0.24,1]]
@@ -31,6 +31,18 @@ const LEVELS = [[-0.29,0],[-0.285,0],[-0.28,0],[-0.28,1],[-0.275,1],[-0.265,0],[
 function paint(geometry) {
   const g = geometry.toNonIndexed()
   const p = g.attributes.position
+  const nrm = g.attributes.normal
+  // 벽면 그림자를 수평 방향으로만 → 층마다 생기는 명암 줄무늬를 뭉갬
+  const v = new Vector3()
+  for (let i = 0; i < nrm.count; i++) {
+    v.fromBufferAttribute(nrm, i)
+    if (v.y < 0.59) {
+      v.y = 0
+      if (v.lengthSq() < 0.01) v.set(0, 0, 1)
+      v.normalize()
+      nrm.setXYZ(i, v.x, v.y, v.z)
+    }
+  }
   const col = new Float32Array(p.count * 3)
   const a = new Vector3(), b = new Vector3(), c = new Vector3(), e1 = new Vector3(), e2 = new Vector3(), n = new Vector3()
   for (let i = 0; i < p.count; i += 3) {
@@ -41,7 +53,12 @@ function paint(geometry) {
     const cy = (a.y + b.y + c.y) / 3
     const cx = (a.x + b.x + c.x) / 3
     let k
-    if (n.y > 0.7) {
+    // 지붕이 아닌 층마다의 난간 윗면은 벽처럼 (층 줄무늬가 덜 보이게)
+    const isRoof = (cx > 0.05 && cy > 0.225) || (cx < -0.05 && cy > 0.012) || (Math.abs(cx) <= 0.05 && cy > -0.1)
+    if (n.y > 0.7 && !isRoof) {
+      k = COLORS.wall
+      for (let j = 0; j < 3; j++) nrm.setXYZ(i + j, -0.8, 0.6, 0)
+    } else if (n.y > 0.7) {
       const pv = (cx < -0.05 && cy > 0.0225 && cy < 0.035) || (cx > 0.05 && cy > 0.2325 && cy < 0.25)
       k = pv ? COLORS.pv : COLORS.roof
     } else if (n.y < -0.7) k = COLORS.soffit
@@ -88,13 +105,13 @@ export default function ParkModel({ position, tone }) {
   // 빛: 지도 사진처럼 오른쪽 위에서 (모델 기준 방향을 기울인 각도만큼 돌려서 월드 방향으로)
   const t = MathUtils.degToRad(PARK.tilt)
   const sky = [0, Math.cos(t), Math.sin(t)]
-  const sun = new Vector3(0.8, 2 * Math.cos(t) + 0.2 * Math.sin(t), 2 * Math.sin(t) - 0.2 * Math.cos(t)).normalize()
+  const sun = new Vector3(0.5, 2 * Math.cos(t) - 0.6 * Math.sin(t), 2 * Math.sin(t) + 0.6 * Math.cos(t)).normalize()
   const target = useMemo(() => new Object3D(), [])
   const [x, y, z] = position
   return (
     <>
       <primitive object={target} position={position} />
-      <hemisphereLight args={['#ffffff', '#8899aa', 1.0]} position={sky} />
+      <hemisphereLight args={['#ffffff', '#8899aa', 2.0]} position={sky} />
       <directionalLight target={target} position={[x + sun.x * 1000, y + sun.y * 1000, z + sun.z * 1000]} intensity={2.2} />
     <group position={position} rotation={[t, 0, 0]}>
       <group rotation={[0, MathUtils.degToRad(PARK.yaw), 0]} scale={[PARK.scale, PARK.scale * PARK.heightScale, PARK.scale]}>
