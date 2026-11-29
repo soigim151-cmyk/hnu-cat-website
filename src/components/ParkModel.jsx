@@ -8,12 +8,13 @@ const URL = `${import.meta.env.BASE_URL}models/innovation-park.glb`
 
 // 지도 위 위치·크기·방향 (그림 px 기준)
 export const PARK = {
-  px: 568, // 건물 중심 (지도 그림 좌표)
-  py: 538,
+  px: 568, // 건물 바닥 중심 (지도 그림 좌표)
+  py: 561,
   scale: 140, // 모델 1 = 그림 140px
+  heightScale: 1.3, // 건물 높이만 조금 더 높게
   yaw: 90, // 위성사진처럼 두 동이 도로와 나란히 (세로)
-  tilt: 55, // 지도 사진을 찍은 각도 (위에서 비스듬히)
-  lift: 110, // 땅에서 카메라 쪽으로 띄우는 거리 (건물 바닥이 땅에 닿게)
+  tilt: 50, // 지도 사진을 찍은 각도 (위에서 비스듬히)
+  lift: 14, // 바닥을 땅(깊이 지도 표면)에 붙임
 }
 
 // 색: 벽(흰색) · 층 사이 유리(파란 회색) · 지붕(밝은 회색) · 태양광 패널(남색)
@@ -62,7 +63,9 @@ export default function ParkModel({ position, tone }) {
     scene.traverse((o) => { if (o.isMesh && !mesh) mesh = o })
     const geometry = paint(mesh.geometry)
     geometry.applyMatrix4(mesh.matrixWorld) // 노드의 크기·위치 반영
-    const center = new Box3().setFromBufferAttribute(geometry.attributes.position).getCenter(new Vector3())
+    const box = new Box3().setFromBufferAttribute(geometry.attributes.position)
+    const center = box.getCenter(new Vector3())
+    center.y = box.min.y // 기준점 = 바닥 가운데
     const material = new MeshLambertMaterial({ vertexColors: true, toneMapped: false })
     // 지도와 같은 색감 (진한 파랑 ↔ 아이보리 2색에 원래 색 절반)
     material.onBeforeCompile = (s) => {
@@ -94,7 +97,7 @@ export default function ParkModel({ position, tone }) {
       <hemisphereLight args={['#ffffff', '#8899aa', 1.0]} position={sky} />
       <directionalLight target={target} position={[x + sun.x * 1000, y + sun.y * 1000, z + sun.z * 1000]} intensity={2.2} />
     <group position={position} rotation={[t, 0, 0]}>
-      <group rotation={[0, MathUtils.degToRad(PARK.yaw), 0]} scale={PARK.scale}>
+      <group rotation={[0, MathUtils.degToRad(PARK.yaw), 0]} scale={[PARK.scale, PARK.scale * PARK.heightScale, PARK.scale]}>
         <mesh geometry={geometry} material={material} position={center.clone().negate()} raycast={() => null} />
       </group>
     </group>
