@@ -9,7 +9,7 @@ import { setDownloadProgress } from './downloadProgress.js'
 // - hover: 마우스 판정용 지도 (각 구역을 약 45px 넓힘, 서로 겹치지 않게)
 const BASE = `${import.meta.env.BASE_URL}images/`
 const FILES = [
-  { key: 'image', url: `${BASE}map_image.webp`, bytes: 493384 },
+  { key: 'image', url: `${BASE}map_image.webp`, bytes: 492204 },
   { key: 'depth', url: `${BASE}map_depth.png`, bytes: 56000 },
   { key: 'ids', url: `${BASE}map_ids.png`, bytes: 2000 },
   { key: 'hover', url: `${BASE}map_hover.png`, bytes: 2500 },
