@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useThree } from '@react-three/fiber'
 import { Html, OrbitControls } from '@react-three/drei'
 import {
@@ -19,6 +19,7 @@ import { BUILDINGS } from '../data/buildings.js'
 import { BUILDING_NUMBERS } from '../data/buildingNumbers.js'
 import gsap from 'gsap'
 import { readMapAssets } from './mapAssets.js'
+import ParkModel, { PARK } from './ParkModel.jsx'
 import './MapMarkers.css'
 
 const deg = MathUtils.degToRad
@@ -270,6 +271,12 @@ export default function MapScene({
     return BUILDING_NUMBERS.map((b) => imageToWorld(b.px, b.py, width, height, assets.depth, mean, 12))
   }, [assets, width, height, geometry])
 
+  // 캠퍼스혁신파크 3D 모델 위치 (건물 아래쪽이 땅에 닿도록 띄움)
+  const parkSpot = useMemo(
+    () => imageToWorld(PARK.px, PARK.py, width, height, assets.depth, geometry.userData.mean, PARK.lift),
+    [assets, width, height, geometry],
+  )
+
   const markers = useMemo(() => {
     const mean = geometry.userData.mean
     return findMarkerAnchors(assets.ids, width, height).map((a) =>
@@ -476,6 +483,9 @@ export default function MapScene({
   return (
     <>
       <mesh geometry={geometry} material={material} raycast={() => null} />
+      <Suspense fallback={null}>
+        <ParkModel position={parkSpot} tone={TONE} />
+      </Suspense>
       <mesh
         ref={pickRef}
         geometry={pickGeometry}

@@ -1,0 +1,105 @@
+import { useMemo } from 'react'
+import { useGLTF } from '@react-three/drei'
+import { Box3, BufferAttribute, Color, MathUtils, MeshLambertMaterial, Object3D, Vector3 } from 'three'
+
+// 캠퍼스혁신파크(E) 3D 모델 — 지도 사진 위에 실제 입체로 올립니다.
+// 원본(compressed-혁신파크.glb, 13MB)을 웹용으로 단순화한 파일 (약 0.7MB)
+const URL = `${import.meta.env.BASE_URL}models/innovation-park.glb`
+
+// 지도 위 위치·크기·방향 (그림 px 기준)
+export const PARK = {
+  px: 568, // 건물 중심 (지도 그림 좌표)
+  py: 538,
+  scale: 140, // 모델 1 = 그림 140px
+  yaw: 90, // 위성사진처럼 두 동이 도로와 나란히 (세로)
+  tilt: 55, // 지도 사진을 찍은 각도 (위에서 비스듬히)
+  lift: 110, // 땅에서 카메라 쪽으로 띄우는 거리 (건물 바닥이 땅에 닿게)
+}
+
+// 색: 벽(흰색) · 층 사이 유리(파란 회색) · 지붕(밝은 회색) · 태양광 패널(남색)
+const COLORS = {
+  roof: new Color('#e3e4e2'),
+  wall: new Color('#f4f3ef'),
+  glass: new Color('#5b82a3'),
+  soffit: new Color('#c9d0d6'),
+  pv: new Color('#2b3f60'),
+}
+// 층 높이 (모델 좌표): [y, 1=바닥 윗면 / 0=슬래브 아랫면] → 그 사이 벽면이 유리인지 판단
+const LEVELS = [[-0.29,0],[-0.285,0],[-0.28,0],[-0.28,1],[-0.275,1],[-0.265,0],[-0.26,1],[-0.245,0],[-0.24,1],[-0.225,0],[-0.22,0],[-0.22,1],[-0.21,0],[-0.205,1],[-0.2,1],[-0.19,0],[-0.185,1],[-0.175,0],[-0.17,1],[-0.16,0],[-0.145,1],[-0.135,1],[-0.13,0],[-0.125,1],[-0.12,0],[-0.115,1],[-0.11,0],[-0.11,1],[-0.105,1],[-0.1,0],[-0.095,1],[-0.09,0],[-0.085,1],[-0.08,0],[-0.075,1],[-0.07,0],[-0.065,0],[-0.065,1],[-0.06,0],[-0.055,0],[-0.055,1],[-0.05,1],[-0.045,0],[-0.045,1],[-0.04,0],[-0.04,1],[-0.035,0],[-0.035,1],[-0.03,0],[-0.03,1],[-0.025,0],[-0.025,1],[-0.015,0],[-0.005,1],[0.0,1],[0.005,0],[0.005,1],[0.01,1],[0.015,0],[0.015,1],[0.02,1],[0.025,0],[0.025,1],[0.03,1],[0.035,0],[0.045,0],[0.06,1],[0.065,1],[0.07,0],[0.075,1],[0.08,0],[0.085,0],[0.09,1],[0.095,0],[0.1,1],[0.105,0],[0.11,1],[0.12,0],[0.14,1],[0.145,1],[0.155,0],[0.155,1],[0.16,1],[0.165,0],[0.17,0],[0.175,1],[0.18,0],[0.185,1],[0.19,0],[0.195,0],[0.21,1],[0.215,1],[0.22,1],[0.23,1],[0.235,1],[0.24,1]]
+
+function paint(geometry) {
+  const g = geometry.toNonIndexed()
+  const p = g.attributes.position
+  const col = new Float32Array(p.count * 3)
+  const a = new Vector3(), b = new Vector3(), c = new Vector3(), e1 = new Vector3(), e2 = new Vector3(), n = new Vector3()
+  for (let i = 0; i < p.count; i += 3) {
+    a.fromBufferAttribute(p, i)
+    b.fromBufferAttribute(p, i + 1)
+    c.fromBufferAttribute(p, i + 2)
+    n.crossVectors(e1.subVectors(b, a), e2.subVectors(c, a)).normalize()
+    const cy = (a.y + b.y + c.y) / 3
+    const cx = (a.x + b.x + c.x) / 3
+    let k
+    if (n.y > 0.7) {
+      const pv = (cx < -0.05 && cy > 0.0225 && cy < 0.035) || (cx > 0.05 && cy > 0.2325 && cy < 0.25)
+      k = pv ? COLORS.pv : COLORS.roof
+    } else if (n.y < -0.7) k = COLORS.soffit
+    else {
+      let best = -1e9, typ = 0
+      for (const [y, t] of LEVELS) if (y <= cy + 1e-4 && y > best) { best = y; typ = t }
+      k = typ === 1 ? COLORS.glass : COLORS.wall
+    }
+    for (let j = 0; j < 3; j++) col.set([k.r, k.g, k.b], (i + j) * 3)
+  }
+  g.setAttribute('color', new BufferAttribute(col, 3))
+  return g
+}
+
+export default function ParkModel({ position, tone }) {
+  const { scene } = useGLTF(URL) // meshopt 압축도 자동으로 풀어 줌
+  const { geometry, center, material } = useMemo(() => {
+    let mesh = null
+    scene.traverse((o) => { if (o.isMesh && !mesh) mesh = o })
+    const geometry = paint(mesh.geometry)
+    geometry.applyMatrix4(mesh.matrixWorld) // 노드의 크기·위치 반영
+    const center = new Box3().setFromBufferAttribute(geometry.attributes.position).getCenter(new Vector3())
+    const material = new MeshLambertMaterial({ vertexColors: true, toneMapped: false })
+    // 지도와 같은 색감 (진한 파랑 ↔ 아이보리 2색에 원래 색 절반)
+    material.onBeforeCompile = (s) => {
+      s.uniforms.inkColor = { value: new Color(tone.ink) }
+      s.uniforms.paperColor = { value: new Color(tone.paper) }
+      s.uniforms.colorKeep = { value: Math.min(1, tone.colorKeep + 0.2) } // 사진보다 조금 덜 파랗게 (흰 건물이 또렷하도록)
+      s.fragmentShader = s.fragmentShader
+        .replace('void main() {', 'uniform vec3 inkColor; uniform vec3 paperColor; uniform float colorKeep;\nvoid main() {')
+        .replace(
+          '#include <opaque_fragment>',
+          `#include <opaque_fragment>
+          vec3 o = gl_FragColor.rgb;
+          float l = smoothstep(0.06, 0.9, pow(dot(o, vec3(0.2126, 0.7152, 0.0722)), 1.0 / 2.2));
+          gl_FragColor.rgb = mix(mix(inkColor, paperColor, l), o, colorKeep);`,
+        )
+    }
+    return { geometry, center, material }
+  }, [scene, tone])
+
+  // 빛: 지도 사진처럼 오른쪽 위에서 (모델 기준 방향을 기울인 각도만큼 돌려서 월드 방향으로)
+  const t = MathUtils.degToRad(PARK.tilt)
+  const sky = [0, Math.cos(t), Math.sin(t)]
+  const sun = new Vector3(0.8, 2 * Math.cos(t) + 0.2 * Math.sin(t), 2 * Math.sin(t) - 0.2 * Math.cos(t)).normalize()
+  const target = useMemo(() => new Object3D(), [])
+  const [x, y, z] = position
+  return (
+    <>
+      <primitive object={target} position={position} />
+      <hemisphereLight args={['#ffffff', '#8899aa', 1.0]} position={sky} />
+      <directionalLight target={target} position={[x + sun.x * 1000, y + sun.y * 1000, z + sun.z * 1000]} intensity={2.2} />
+    <group position={position} rotation={[t, 0, 0]}>
+      <group rotation={[0, MathUtils.degToRad(PARK.yaw), 0]} scale={PARK.scale}>
+        <mesh geometry={geometry} material={material} position={center.clone().negate()} raycast={() => null} />
+      </group>
+    </group>
+    </>
+  )
+}
+
+useGLTF.preload(URL)
