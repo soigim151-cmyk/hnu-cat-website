@@ -17,13 +17,13 @@ export const PARK = {
   lift: 0, // 바닥을 땅(깊이 지도 표면)에 붙임 (건물 자리 나무는 지도·깊이에서 지움)
 }
 
-// 색: 벽(흰색) · 층 사이 유리(파란 회색) · 지붕(밝은 회색) · 태양광 패널(남색)
+// 색: 56주년 기념관 사진에서 뽑은 색 (베이지 지붕 · 회베이지 벽 · 짙은 청회색 창 · 남색 태양광)
 const COLORS = {
-  roof: new Color('#e6e6e3'),
-  wall: new Color('#eeeeea'),
-  glass: new Color('#d3dce2') /* 벽과 거의 같게 → 층 구분이 은은하게 */,
-  soffit: new Color('#eeeeea'),
-  pv: new Color('#506282'),
+  roof: new Color('#efe4d8'),
+  wall: new Color('#d6cec5'),
+  glass: new Color('#56646c'),
+  soffit: new Color('#bebcb9'),
+  pv: new Color('#24394c'),
 }
 // 층 높이 (모델 좌표): [y, 1=바닥 윗면 / 0=슬래브 아랫면] → 그 사이 벽면이 유리인지 판단
 const LEVELS = [[-0.29,0],[-0.285,0],[-0.28,0],[-0.28,1],[-0.275,1],[-0.265,0],[-0.26,1],[-0.245,0],[-0.24,1],[-0.225,0],[-0.22,0],[-0.22,1],[-0.21,0],[-0.205,1],[-0.2,1],[-0.19,0],[-0.185,1],[-0.175,0],[-0.17,1],[-0.16,0],[-0.145,1],[-0.135,1],[-0.13,0],[-0.125,1],[-0.12,0],[-0.115,1],[-0.11,0],[-0.11,1],[-0.105,1],[-0.1,0],[-0.095,1],[-0.09,0],[-0.085,1],[-0.08,0],[-0.075,1],[-0.07,0],[-0.065,0],[-0.065,1],[-0.06,0],[-0.055,0],[-0.055,1],[-0.05,1],[-0.045,0],[-0.045,1],[-0.04,0],[-0.04,1],[-0.035,0],[-0.035,1],[-0.03,0],[-0.03,1],[-0.025,0],[-0.025,1],[-0.015,0],[-0.005,1],[0.0,1],[0.005,0],[0.005,1],[0.01,1],[0.015,0],[0.015,1],[0.02,1],[0.025,0],[0.025,1],[0.03,1],[0.035,0],[0.045,0],[0.06,1],[0.065,1],[0.07,0],[0.075,1],[0.08,0],[0.085,0],[0.09,1],[0.095,0],[0.1,1],[0.105,0],[0.11,1],[0.12,0],[0.14,1],[0.145,1],[0.155,0],[0.155,1],[0.16,1],[0.165,0],[0.17,0],[0.175,1],[0.18,0],[0.185,1],[0.19,0],[0.195,0],[0.21,1],[0.215,1],[0.22,1],[0.23,1],[0.235,1],[0.24,1]]
@@ -88,15 +88,24 @@ export default function ParkModel({ position, tone }) {
     material.onBeforeCompile = (s) => {
       s.uniforms.inkColor = { value: new Color(tone.ink) }
       s.uniforms.paperColor = { value: new Color(tone.paper) }
-      s.uniforms.colorKeep = { value: Math.min(1, tone.colorKeep + 0.2) } // 사진보다 조금 덜 파랗게 (흰 건물이 또렷하도록)
+      s.uniforms.colorKeep = { value: tone.colorKeep } // 다른 건물과 같은 색감
+      s.uniforms.halftone = { value: tone.halftone }
+      s.uniforms.dotPx = { value: 4.0 }
       s.fragmentShader = s.fragmentShader
-        .replace('void main() {', 'uniform vec3 inkColor; uniform vec3 paperColor; uniform float colorKeep;\nvoid main() {')
+        .replace('void main() {', 'uniform vec3 inkColor; uniform vec3 paperColor; uniform float colorKeep; uniform float halftone; uniform float dotPx;\nvoid main() {')
         .replace(
           '#include <opaque_fragment>',
           `#include <opaque_fragment>
           vec3 o = gl_FragColor.rgb;
           float l = smoothstep(0.06, 0.9, pow(dot(o, vec3(0.2126, 0.7152, 0.0722)), 1.0 / 2.2));
-          gl_FragColor.rgb = mix(mix(inkColor, paperColor, l), o, colorKeep);`,
+          // 지도와 같은 하프톤 점 무늬 (화면 기준 45° 격자)
+          vec3 duo = mix(inkColor, paperColor, l);
+          vec2 hp = mat2(0.7071, -0.7071, 0.7071, 0.7071) * (gl_FragCoord.xy / dotPx);
+          float hd = length(fract(hp) - 0.5);
+          float hr = sqrt(1.0 - l) * 0.62;
+          float haa = fwidth(hd) * 1.2;
+          vec3 dots = mix(paperColor, inkColor, 1.0 - smoothstep(hr - haa, hr + haa, hd));
+          gl_FragColor.rgb = mix(mix(duo, dots, halftone), o, colorKeep);`,
         )
     }
     return { geometry, center, material }
@@ -111,7 +120,7 @@ export default function ParkModel({ position, tone }) {
   return (
     <>
       <primitive object={target} position={position} />
-      <hemisphereLight args={['#ffffff', '#8899aa', 2.0]} position={sky} />
+      <hemisphereLight args={['#ffffff', '#8899aa', 1.5]} position={sky} />
       <directionalLight target={target} position={[x + sun.x * 1000, y + sun.y * 1000, z + sun.z * 1000]} intensity={2.2} />
     <group position={position} rotation={[t, 0, 0]}>
       <group rotation={[0, MathUtils.degToRad(PARK.yaw), 0]} scale={[PARK.scale, PARK.scale * PARK.heightScale, PARK.scale]}>
