@@ -492,7 +492,7 @@ export default function MapScene({
         BUILDING_NUMBERS.map((b, i) => (
           <Html key={`no-${b.no}`} position={numberSpots[i]} zIndexRange={[3, 0]}>
             <span className={`map-no${dragging ? ' is-faint' : ''}`} style={{ '--i': i }} title={b.name}>
-              <span className="map-no__num">{b.no}</span>
+              <span className={`map-no__num${b.letter ? ' is-letter' : ''}`}>{b.no}</span>
               <span className="map-no__name">{b.name}</span>
             </span>
           </Html>
