@@ -468,7 +468,7 @@ export default function CastScene({ dialog, onClose, startAt }) {
           await new Promise((res) => (completeResRef.current = res))
           aliveRef.current = false
           await gsap.to(rootRef.current, { opacity: 0, duration: 0.4 })
-          onClose(true, null, { use: a.complete.use, likes: likesRef.current }) // 끝까지 봄
+          onClose(true, null, { use: a.complete.use, get: a.complete.get, likes: likesRef.current }) // 끝까지 봄
           return
         }
       }
@@ -585,7 +585,7 @@ export default function CastScene({ dialog, onClose, startAt }) {
     aliveRef.current = false
     clearInterval(typingRef.current)
     setSkipOpen(false)
-    gsap.to(rootRef.current, { opacity: 0, duration: 0.4, onComplete: () => onClose(true, null, { use: dialog.summary?.use, likes: dialog.summary?.likes }) })
+    gsap.to(rootRef.current, { opacity: 0, duration: 0.4, onComplete: () => onClose(true, null, { use: dialog.summary?.use, get: dialog.summary?.get, likes: dialog.summary?.likes }) })
   }
 
   const choose = (c) => {

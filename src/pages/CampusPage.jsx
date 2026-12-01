@@ -15,6 +15,7 @@ import { BUILDINGS } from '../data/buildings.js'
 import { STORY, ITEMS } from '../data/story.js'
 import { QuestBar, Inventory, ItemViewer, Confirm, PlaceNote, Toast } from '../components/StoryUI.jsx'
 import { FinalQuest, Finale } from '../components/Finale.jsx'
+import { m56Gift } from '../data/m56Scene.js'
 import Comic from '../components/Comic.jsx'
 import { COMIC_ON } from '../data/comic.js'
 import { playSfx, playBgm, stopBgm } from '../components/sfx.js'
@@ -84,7 +85,7 @@ export default function CampusPage({ onBack }) {
       }
       // 장소 기본 결과 + 대화 중 선택에 따른 결과 (예: 참치김밥을 줬는지)
       const base = STORY[stepNow]
-      const st = { ...base, use: [...(base.use || []), ...(extra.use || [])] }
+      const st = { ...base, get: [...(base.get || []), ...(extra.get || [])], use: [...(base.use || []), ...(extra.use || [])] }
       setDone((d) => [...d, id])
       if (st.get?.length || st.use?.length) {
         setItems((m) => {
@@ -314,7 +315,14 @@ export default function CampusPage({ onBack }) {
         />
       )}
       {comic && <Comic onDone={() => setComic(false)} />}
-      {final?.step === 'quest' && <FinalQuest onDone={(message) => setFinal({ step: 'ending', message })} />}
+      {final?.step === 'quest' && <FinalQuest onDone={(message) => setFinal({ step: 'gift', message })} />}
+      {/* 신전이의 선물 고민 → 책갈피 → 엔딩 크레딧 */}
+      {final?.step === 'gift' && (
+        <CastScene
+          dialog={m56Gift(items.bookmark === 'have')}
+          onClose={() => setFinal((f) => ({ step: 'ending', message: f?.message }))}
+        />
+      )}
       {final?.step === 'ending' && (
         <Finale
           message={final.message}

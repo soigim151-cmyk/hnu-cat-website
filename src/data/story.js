@@ -33,6 +33,11 @@ export const ITEMS = {
     img: 'talk/id-siblings.png',
     desc: '쪽문에서 만난 치주일 · 치주이 · 치주삼 · 치주사의 학생증. 메뉴 하나 정하는 데도 진심인 4남매.',
   },
+  bookmark: {
+    name: '고양이 책갈피',
+    img: 'talk/bookmark.png',
+    desc: '신전떡볶이에서 나오다가 바닥에서 주운 책갈피. 파란 고양이 그림이 그려져 있다.',
+  },
   kimbap: {
     name: '참치김밥',
     img: 'talk/kimbap.webp',

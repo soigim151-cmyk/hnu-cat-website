@@ -480,6 +480,8 @@
 }
 .cast__get-img {
   width: min(340px, 50vw, 27vh);
+  max-height: 30vh; /* 세로로 긴 그림(책갈피)도 화면 안에 */
+  object-fit: contain;
   filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.4));
 }
 .cast__get-title {
@@ -500,6 +502,8 @@
   word-break: keep-all;
 }
 .cast__get-ok {
+  position: relative;
+  z-index: 20; /* 독백 대화창 위로 (대화창이 버튼을 덮어 눌리지 않던 문제) */
   margin-top: 8px;
   min-width: 120px;
   padding: 12px 22px;
