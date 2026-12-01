@@ -44,7 +44,7 @@ export const HALL = {
   // 소품 (x · bottom · w 는 인물과 같은 단위)
   props: {
     flyers: { src: `${H}flyer.webp`, x: -420, bottom: 330, w: 240 }, // 홍보물.png
-    flyerNami: { src: `${H}flyer-nami.webp`, x: -560, bottom: 380, w: 220 }, // 한나미 홍보물 (임시, 나미 홍보물 이미지를 올리면 교체)
+    flyerNami: { src: `${H}flyer-nami-v2.webp`, x: -560, bottom: 380, w: 220 }, // 한나미 공약 포스터
     kimbap: { src: `${T}kimbap.webp`, x: 60, bottom: 380, w: 200 }, // 한남이 손 근처에서 등장
   },
   // 배경을 좌우로 오가는 학생들 / 한남이 앞을 지나가는 학생 두 명
@@ -156,7 +156,7 @@ export const HALL = {
       after: [{ list: { title: '학생회관에 있는 곳', items: ['멘사크리스티 (지하 1층 학생식당)', '동아리방', '실내체육관', '장학 · 학적 업무 부서'], gap: 0.6 } }],
     },
     // 화면 밖에서 들리는 한나미 목소리 → 0.5초 뒤 왼쪽에서 상반신만
-    { who: 'hanami', text: '거기 학식 맛있어!', before: [{ list: null }], after: [W(0.5), show('hanamiPeek', { from: 'left', dur: 0.5 })] },
+    { who: 'hanami', text: '멘사 학식은 다른 기숙사 학식보다 맛있는 걸로 유명해!', before: [{ list: null }], after: [W(0.5), show('hanamiPeek', { from: 'left', dur: 0.5 })] },
     { who: 'hanamiPeek', text: '맛있는 건 알려줘야지.' },
     { who: 'me', text: '잘 먹겠습니다. 선거운동 힘내세요!', before: [hide('hanamiPeek', { to: 'left', dur: 0.7 })] },
     {

@@ -12,7 +12,7 @@
 //   shake(인물)                          고개 절레절레
 //   cam({ zoom, on, x, dur, wait })     카메라 확대·이동 (on: 인물 쪽으로, wait:false 면 기다리지 않음)
 //   reveal(인물)                         이름 공개 (??? → 이름) + 알림음 + NEW CHARACTER 카드
-//   photo('show' | 'hide' | 'face' | 'window')   조별 과제 사진 팝업 / 시유 얼굴 확대 / 창문 확대
+//   photo('show' | 'hide' | 'face' | 'window' | 'reveal')   조별 과제 사진 팝업 / 시유 얼굴 확대 / 창문 확대 / 창문 뒤 시혁 나타남
 //   msg([...]) / msgHide()              메신저 팝업
 //   bag('peek' | 'hide' | 'give')       참치김밥 봉투 (살짝 보임 / 숨김 / 시유에게 건넴)
 //   bg('walk', 초)                       배경 크로스페이드
@@ -51,7 +51,6 @@ export const LINTON = {
       '초대 총장인 윌리엄 린튼(한국명 인돈) 선교사를 기리기 위해 그분의 이름을 딴 공원이에요.',
       '바로 옆에 오정못과 울창한 수목, 벤치, 정자가 있어 학생들의 쉼터로 사랑받고 있어요.',
       '동아리, 취업박람회, 축제 프로그램 등 학생 행사가 많이 열려요.',
-      '린튼공원과 오정못 사이의 작은 다리는 인돈 선교사의 부인 인사례(샬롯)의 이름을 붙여 「사례교」라고 해요.',
     ],
     use: ['kimbap'], // 건너뛰면 참치김밥은 전달한 것으로
     likes: { siyu: 2, goeun: 1 },
@@ -70,7 +69,7 @@ export const LINTON = {
   main: ['sihyuk', 'goeun'], // 시혁·고등 대사는 기본 방향, 시유와 플레이어 대사는 대화창 좌우 반전
   cast: {
     // 멀리서 본 두 사람 (고등시혁대화.png) — 대화하지 않는 원경에서만
-    couple: { name: '', folder: `${T}couple/`, fallback: `${T}couple.webp`, x: -140.5, bottom: -10, w: 719 }, // 고등 + 새 시혁 (개별 이미지와 같은 자리)
+    couple: { name: '', folder: `${T}couple/`, fallback: `${T}couple.webp`, x: -96.25, bottom: -10, w: 807.5 }, // 새 시혁 + 옆으로 앉은 고등 (고등시혁대화.png)
     // 대화 중 개별 이미지 (턱시혁.png · 이고등.png)
     sihyuk: { name: '턱시혁', folder: `${T}sihyuk/`, ext: 'webp', fallback: `${T}sihyuk.webp`, x: -210, bottom: -10, w: 580 }, // 시혁정면1 · 시혁대화
     goeun: { name: '이고등', folder: `${T}goeun/`, fallback: `${T}goeun.webp`, x: 110, bottom: -10, w: 218 },
@@ -79,7 +78,14 @@ export const LINTON = {
     // 걸어가며 지나가는 시유 (시유옆모습.png) — left: 왼쪽을 보고 걸음(반전), right: 오른쪽으로 걸음
     siyuSide: { name: '김시유', known: true, folder: `${T}siyu-side/`, as: 'siyu', fallback: `${T}siyu-side.webp`, x: 534, bottom: -429, w: 533, flip: ['left'] },
   },
-  photo: { src: `${T}photo-group.webp`, fallback: `${T}placeholder/photo.webp`, face: [0.589, 0.629], window: [0.844, 0.312] },
+  photo: {
+    src: `${T}photo-group-empty.webp`, // 창문에 시혁이 없는 사진
+    fallback: `${T}placeholder/photo.webp`,
+    // 창문 뒤 시혁: 처음엔 안 보이다가 시유가 창문 얘기를 할 때 서서히 나타남 (photo('reveal'))
+    overlay: { src: `${T}photo-sihyuk.webp`, box: [600 / 900, 70 / 640, 252 / 900, 252 / 640] },
+    face: [0.589, 0.629],
+    window: [0.844, 0.312],
+  },
   bagImg: { src: `${T}kimbap.webp` }, // 참치김밥.png
 
   lines: [
@@ -182,7 +188,6 @@ export const LINTON = {
               '초대 총장 윌리엄 린튼(한국명 인돈) 선교사를 기리는 공원',
               '오정못 · 울창한 나무 · 벤치 · 정자가 있는 학생들의 쉼터',
               '동아리 행사 · 취업박람회 · 축제가 열리는 곳',
-              '오정못의 작은 다리 「사례교」 — 인돈 선교사의 부인 인사례(샬롯)의 이름',
             ],
             gap: 0.7,
           },
@@ -227,7 +232,7 @@ export const LINTON = {
     {
       who: 'siyu',
       text: '창문 밖에서 우리 몰래 보고 있었잖아. 다 찍혔어.',
-      after: [photo('window'), sfx('comic'), pose('sihyuk', 'flustered', 0.2)],
+      after: [photo('window'), photo('reveal'), sfx('comic'), pose('sihyuk', 'flustered', 0.2)],
     },
     { who: 'goeun', text: '너 그때 몰래 보고 있었어?', before: [pose('goeun', 'look')] },
     { who: 'sihyuk', text: '아니, 그냥… 너 기다리다가….' },

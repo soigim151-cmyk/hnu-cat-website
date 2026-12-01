@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import './StartPage.css'
 import { VIEW_MODE } from '../components/viewMode.js'
+import { playBgm } from '../components/sfx.js'
 
 // Figma 프레임(1440 × 1014) 기준 좌표입니다. 단위는 Figma px.
 // 화면 크기에 맞춰 CSS 변수 --u 로 한꺼번에 확대·축소됩니다.
@@ -41,7 +42,21 @@ const GATE = {
   wheelDistance: 800, // 정문을 다 지나는 데 필요한 휠 양 (px)
   touchDistance: 380, // 휴대폰에서 필요한 쓸어 올리기 거리 (px)
 }
-const TITLE_HOLD = 7000 // ms: 정문을 지난 뒤 타이틀·장식을 보여주는 시간
+const TITLE_HOLD = 700 // ms: 정문을 지난 뒤 캠퍼스로 넘어가기까지 (예전 타이틀 화면은 표지로 옮김)
+const SHOW_OLD_TITLE = false // 정문 뒤 예전 타이틀·장식 (표지를 새 디자인으로 바꾸며 끔, 코드는 보관)
+
+// ── 표지 (NEW START 디자인, 2000 × 1500 좌표) ──
+const CV = `${IMG}/cover`
+const COVER = [
+  // 배열 순서 = 겹치는 순서 (뒤 → 앞)
+  { src: 'cat', x: 553, y: 48, w: 984, cls: 'cover__cat' },
+  { src: 'star-yellow', x: 299, y: 277, w: 354, pop: true, float: true },
+  { src: 'star-blue-s', x: 299, y: 484, w: 135, pop: true, float: true },
+  { src: 'bubble', x: 1416, y: 453, w: 310, pop: true, float: true },
+  { src: 'title', x: 253, y: 614, w: 1439, cls: 'cover__title' },
+  { src: 'star-blue', x: 1428, y: 1146, w: 158, pop: true, float: true },
+  { src: 'sub', x: 815, y: 1370, w: 371 },
+]
 const IS_TOUCH = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
 
 const prefersReducedMotion = () =>
@@ -56,6 +71,56 @@ export default function StartPage({ onEnterCampus }) {
   const hintRef = useRef(null)
   const [entered, setEntered] = useState(false) // 정문을 다 지났는지
   const handleEnterRef = useRef(null)
+  const coverRef = useRef(null)
+  const coverOnRef = useRef(true) // 표지가 떠 있는 동안은 정문 스크롤을 막음
+  const [cover, setCover] = useState(true)
+
+  // ── 표지: 들어올 때 하나씩 등장 ──
+  useLayoutEffect(() => {
+    const reduce = prefersReducedMotion()
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ delay: 0.15 })
+      tl.from('.cover__meta', { opacity: 0, y: -10, duration: 0.6, stagger: 0.08, ease: 'power2.out' }, 0)
+        .from('.cover__line, .cover__sq', { opacity: 0, duration: 0.8 }, 0.1)
+        .from('.cover__cat', { yPercent: reduce ? 0 : 18, opacity: 0, duration: 0.9, ease: 'power3.out' }, 0.15)
+        .from('.cover__title', { scale: reduce ? 1 : 0.6, opacity: 0, duration: 0.8, ease: 'back.out(1.8)' }, 0.45)
+        .from('.cover__arc', { opacity: 0, duration: 0.8 }, 0.7)
+        .from('.cover__pop', { scale: 0, rotation: -30, opacity: 0, duration: 0.6, ease: 'back.out(2.6)', stagger: 0.08 }, 0.8)
+        .from('.cover__hint', { opacity: 0, y: 8, duration: 0.5 }, 1.4)
+      if (!reduce) {
+        gsap.utils.toArray('.cover__float').forEach((el, i) => {
+          gsap.to(el, { y: i % 2 ? -10 : 10, rotation: i % 2 ? 5 : -5, duration: 2.2 + (i % 3) * 0.4, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.5 })
+        })
+        // 고양이: 숨쉬듯 살짝
+        gsap.to('.cover__cat', { y: -8, duration: 2.6, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.2 })
+      }
+    }, coverRef)
+    return () => ctx.revert()
+  }, [])
+
+  // 표지를 누르면: 배경 음악을 틀고 정문으로
+  const startFromCover = () => {
+    if (!coverOnRef.current) return
+    coverOnRef.current = false
+    playBgm('bright', undefined, 1.2)
+    gsap.to(coverRef.current, {
+      opacity: 0,
+      scale: 1.04,
+      duration: prefersReducedMotion() ? 0.2 : 0.6,
+      ease: 'power2.inOut',
+      onComplete: () => setCover(false),
+    })
+  }
+  useEffect(() => {
+    const onKey = (e) => {
+      if (coverOnRef.current && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault()
+        startFromCover()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
 
   // ── 정문 들어가기: 휠(터치·키보드)로 정문이 다가오며 사라지고, 안쪽 화면이 나타남 ──
   useLayoutEffect(() => {
@@ -87,7 +152,7 @@ export default function StartPage({ onEnterCampus }) {
       },
     })
     const advance = (delta) => {
-      if (done) return
+      if (done || coverOnRef.current) return
       target = Math.min(1, Math.max(0, target + (reduce && delta > 0 ? 1 : delta)))
       if (target >= 0.6) target = 1 // 정문이 사라지면 나머지(타이틀 등장)는 스크롤을 멈춰도 자동으로
       follow(target)
@@ -112,7 +177,7 @@ export default function StartPage({ onEnterCampus }) {
       lastY = y
     }
     const onKey = (e) => {
-      if (done) return
+      if (done || coverOnRef.current) return
       if (['ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) {
         e.preventDefault()
         advance(0.25)
@@ -206,8 +271,8 @@ export default function StartPage({ onEnterCampus }) {
           <img className="start__layer" src={`${IMG}/Grid.png`} alt="" style={pos({ x: 60, y: 72, w: 1323 })} />
         </div>
 
-        {/* 정문을 지나면 나타나는 안쪽 화면 (장식 + 타이틀) */}
-        <div className="start__content" ref={contentRef}>
+        {/* 정문을 지나면 나타나는 안쪽 화면 (장식 + 타이틀) — 지금은 표지로 옮겨서 숨김 */}
+        <div className="start__content" ref={contentRef} style={SHOW_OLD_TITLE ? undefined : { display: 'none' }}>
         <div className="start__content-inner">
         {/* 장식: 시안대로 배치, 정문을 지나면 하나씩 튀어 들어옴 */}
         <div className="start__deco" aria-hidden="true">
@@ -246,6 +311,39 @@ export default function StartPage({ onEnterCampus }) {
       <div className="start__gate-wrap" aria-hidden="true">
         <img ref={gateRef} className="start__gate" src={`${IMG}/gate_v5.webp`} alt="" />
       </div>
+      {cover && (
+        <div className="cover" ref={coverRef} onClick={startFromCover} role="button" tabIndex={0} aria-label="시작하기">
+          <div className="cover__stage">
+            <span className="cover__meta cover__meta--l">CAMPUS MAP</span>
+            <span className="cover__meta cover__meta--c">HNU</span>
+            <span className="cover__meta cover__meta--r">KIM SOI</span>
+            <i className="cover__line" />
+            <i className="cover__sq cover__sq--l" />
+            <i className="cover__sq cover__sq--r" />
+            <svg className="cover__arc" viewBox="0 0 2000 1500" aria-hidden="true">
+              <defs>
+                <linearGradient id="coverArc" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stopColor="#5f8cf7" stopOpacity="0.15" />
+                  <stop offset="0.45" stopColor="#5f8cf7" stopOpacity="0.9" />
+                  <stop offset="1" stopColor="#5f8cf7" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path d="M 330 905 C 150 1010, 300 1230, 760 1262 C 950 1275, 1080 1258, 1150 1232" fill="none" stroke="url(#coverArc)" strokeWidth="6" strokeLinecap="round" />
+              <path d="M 345 915 C 190 1015, 330 1215, 760 1250 C 940 1262, 1060 1248, 1120 1230" fill="none" stroke="url(#coverArc)" strokeWidth="2.5" strokeLinecap="round" opacity="0.7" />
+            </svg>
+            {COVER.map((d) => (
+              <img
+                key={d.src}
+                className={`cover__layer${d.cls ? ` ${d.cls}` : ''}${d.pop ? ' cover__pop' : ''}${d.float ? ' cover__float' : ''}`}
+                src={`${CV}/${d.src}.webp`}
+                alt={d.src === 'title' ? '한남대 고양이가 학생이 되었다.' : ''}
+                style={pos(d)}
+              />
+            ))}
+            <p className="cover__hint">{IS_TOUCH ? '화면을 눌러 시작하기' : '클릭해서 시작하기'}</p>
+          </div>
+        </div>
+      )}
       <p className="start__hint" ref={hintRef}>
         {IS_TOUCH ? '위로 밀어서 정문으로 들어가기' : '스크롤해서 정문으로 들어가기'}
       </p>

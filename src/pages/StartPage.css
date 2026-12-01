@@ -226,3 +226,114 @@
     animation: none;
   }
 }
+
+/* ── 표지 (NEW START 디자인, 2000 × 1500) ─────────────
+   처음 화면. 누르면 배경 음악이 켜지고 정문으로 넘어갑니다. */
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: #f0ecea;
+  cursor: pointer;
+  overflow: hidden;
+}
+.cover__stage {
+  --c: min(calc(100vw / 2000), calc(100dvh / 1500));
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(2000 * var(--c));
+  height: calc(1500 * var(--c));
+  transform: translate(-50%, -50%);
+}
+@media (max-aspect-ratio: 4/5) {
+  .cover__stage {
+    --c: calc(100vw / 1700);
+  }
+}
+.cover__layer {
+  position: absolute;
+  left: calc(var(--x) * var(--c));
+  top: calc(var(--y) * var(--c));
+  width: calc(var(--w) * var(--c));
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+.cover__pop,
+.cover__float {
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.cover__meta {
+  position: absolute;
+  top: calc(48 * var(--c));
+  color: #5f8cf7;
+  font-size: calc(20 * var(--c));
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.cover__meta--l {
+  left: calc(75 * var(--c));
+}
+.cover__meta--c {
+  left: 50%;
+  top: calc(54 * var(--c));
+  transform: translateX(-50%);
+}
+.cover__meta--r {
+  right: calc(75 * var(--c));
+}
+.cover__line {
+  position: absolute;
+  left: calc(999 * var(--c));
+  top: calc(176 * var(--c));
+  width: max(1px, calc(2 * var(--c)));
+  height: calc(1145 * var(--c));
+  background: #5f8cf7;
+  opacity: 0.8;
+}
+.cover__sq {
+  position: absolute;
+  top: calc(846 * var(--c));
+  width: calc(38 * var(--c));
+  height: calc(38 * var(--c));
+  background: #5f8cf7;
+}
+.cover__sq--l {
+  left: calc(122 * var(--c));
+}
+.cover__sq--r {
+  left: calc(1822 * var(--c));
+}
+.cover__arc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cover__hint {
+  position: absolute;
+  left: 50%;
+  top: calc(1440 * var(--c));
+  transform: translateX(-50%);
+  color: var(--blue-ink, #0225ff);
+  font-size: max(13px, calc(22 * var(--c)));
+  font-weight: 700;
+  white-space: nowrap;
+  animation: cover-blink 1.4s ease-in-out infinite alternate;
+}
+@keyframes cover-blink {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover__hint {
+    animation: none;
+  }
+}

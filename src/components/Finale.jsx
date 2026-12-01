@@ -160,7 +160,7 @@ export function Finale({ message, onGallery, onClose }) {
           <>
             <img className="fin__bg" src={BASE + s.bg} alt="" />
             <div className="fin__glow" />
-            {s.jeon && <img className="fin__jeon" src={`${BASE}talk/m56/jeon.webp`} alt="신전이" />}
+            {s.jeon && <img className="fin__jeon" src={`${BASE}talk/m56/jeon/front.webp`} alt="신전이" />}
             {s.kind === 'note' ? (
               <div className="fin__note fin__line">
                 <span className="fin__note-label">{s.label}</span>

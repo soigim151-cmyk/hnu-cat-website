@@ -29,6 +29,7 @@ export default function CastScene({ dialog, onClose, startAt }) {
   const nameRef = useRef(null)
   const charRefs = useRef({})
   const photoRef = useRef(null)
+  const photoRevealRef = useRef(false) // 사진 속 숨은 인물이 이미 나타났는지
   const bagRef = useRef(null)
   const typingRef = useRef(null)
   const finishRef = useRef(null)
@@ -259,18 +260,25 @@ export default function CastScene({ dialog, onClose, startAt }) {
             setPhotoOpen(a.side || 'right')
             await nextFrame()
             const el = photoRef.current
-            gsap.set(el.querySelector('img'), { scale: 1 })
+            gsap.set(el.querySelector('.cast__photo-zoom'), { scale: 1 })
+            const ov = el.querySelector('.cast__photo-over')
+            if (ov) gsap.set(ov, { opacity: photoRevealRef.current ? 1 : 0 })
             await gsap.fromTo(el, { opacity: 0, scale: 0.6, rotation: -14 }, { opacity: 1, scale: 1, rotation: -3, duration: 0.45, ease: 'back.out(1.7)' })
           } else if (a.photo === 'hide') {
             const el = photoRef.current
             if (el) await gsap.to(el, { opacity: 0, scale: 0.8, duration: 0.3, ease: 'power2.in' })
             setPhotoOpen(false)
+          } else if (a.photo === 'reveal') {
+            // 사진 속 숨어 있던 인물(창문 뒤 시혁)이 서서히 나타남
+            photoRevealRef.current = true
+            const ov = photoRef.current?.querySelector('.cast__photo-over')
+            if (ov) await gsap.to(ov, { opacity: 1, duration: a.dur ?? 1.6, ease: 'power1.inOut' })
           } else {
             // face: 시유 얼굴 1.5배, window: 창문 2배
             const [fx, fy] = dialog.photo[a.photo]
             const s = a.photo === 'window' ? 2 : 1.5
             const el = photoRef.current
-            if (el) await gsap.to(el.querySelector('img'), { scale: s, transformOrigin: `${fx * 100}% ${fy * 100}%`, duration: 0.6, ease: 'power2.inOut' })
+            if (el) await gsap.to(el.querySelector('.cast__photo-zoom'), { scale: s, transformOrigin: `${fx * 100}% ${fy * 100}%`, duration: 0.6, ease: 'power2.inOut' })
           }
         } else if (a.msg) {
           setMsgs([])
@@ -692,7 +700,22 @@ export default function CastScene({ dialog, onClose, startAt }) {
         {photoOpen && (
           <div className={`cast__photo${photoOpen === 'left' ? ' is-left' : ''}`} ref={photoRef}>
             <div className="cast__photo-inner">
-              <img src={photoSrc} alt="조별 과제 사진" />
+              <div className="cast__photo-zoom">
+                <img src={photoSrc} alt="조별 과제 사진" />
+                {dialog.photo?.overlay && (
+                  <img
+                    className="cast__photo-over"
+                    src={BASE + dialog.photo.overlay.src}
+                    alt=""
+                    style={{
+                      left: `${dialog.photo.overlay.box[0] * 100}%`,
+                      top: `${dialog.photo.overlay.box[1] * 100}%`,
+                      width: `${dialog.photo.overlay.box[2] * 100}%`,
+                      height: `${dialog.photo.overlay.box[3] * 100}%`,
+                    }}
+                  />
+                )}
+              </div>
             </div>
           </div>
         )}

@@ -18,6 +18,8 @@ const SIBS = ['ju1', 'ju2', 'ju3', 'ju4']
 const showAll = (dur = 0.5) => SIBS.map((w, i) => show(w, { from: 'fade', dur, ...(i < SIBS.length - 1 ? { wait: false } : {}) }))
 // 처음엔 넷이 함께 있는 모습(남매.png) → 대화가 시작되면 각자 이미지로
 // 처음부터 다시 들어왔을 때 쓰는 무대 (메뉴 고르기에서 다시 시작)
+// 진앤키노 간판 확대용: 간판이 화면 가운데에서 떨어진 거리의 반대 방향 (무대 px)
+const JIN_SIGN = [-137, 394]
 const ALLEY = [bg('alley', 0), cam({ zoom: 1, x: 0, dur: 0 })]
 
 // 메뉴 선택지 (그림 카드)
@@ -55,15 +57,19 @@ export const GATE = {
   solo: ['ju1', 'ju2', 'ju3', 'ju4'], // 말하는 한 명만: 치주일 · 치주이는 왼쪽, 치주삼 · 치주사는 오른쪽에서 들어옴
   main: ['ju1', 'ju2', 'ju3', 'ju4', 'shop'], // 4남매 대사는 기본 방향, 플레이어는 반전
   bgs: {
-    gate: { src: `${G}bg-gate.webp` }, // 쪽문.png (처음 독백)
-    alley: { src: `${G}bg-jin.webp` }, // 진앤키노.png (4남매가 서 있는 가게 앞)
+    gate: { src: `${G}bg-gate.webp` }, // 쪽문.jpg (처음 독백)
+    alley: { src: `${G}bg-jin.webp` }, // 진앤키노(NEW).jpg (4남매가 서 있는 가게 앞)
+    // 고른 가게 앞 (점심 먹을 때)
+    zzubo: { src: `${G}bg-zzubo.webp` }, // 쯔보.jpg
+    dosmas: { src: `${G}bg-dosmas.webp` }, // 도스마스.jpg
+    noodle: { src: `${G}bg-noodle.webp` }, // 면식당.png
   },
   startBg: 'gate',
   cast: {
-    ju1: { name: '치주일', folder: `${G}ju1/`, fallback: `${G}ju1.webp`, x: -330, bottom: -260, w: 780, side: 'left' },
-    ju2: { name: '치주이', folder: `${G}ju2/`, fallback: `${G}ju2.webp`, x: -330, bottom: -260, w: 780, side: 'left' },
-    ju3: { name: '치주삼', folder: `${G}ju3/`, fallback: `${G}ju3.webp`, x: 330, bottom: -260, w: 780, side: 'right' },
-    ju4: { name: '치주사', folder: `${G}ju4/`, fallback: `${G}ju4.webp`, x: 330, bottom: -260, w: 780, side: 'right' },
+    ju1: { name: '치주일', folder: `${G}ju1/`, fallback: `${G}ju1.webp`, x: -330, bottom: -440, w: 780, side: 'left' },
+    ju2: { name: '치주이', folder: `${G}ju2/`, fallback: `${G}ju2.webp`, x: -330, bottom: -440, w: 780, side: 'left' },
+    ju3: { name: '치주삼', folder: `${G}ju3/`, fallback: `${G}ju3.webp`, x: 330, bottom: -440, w: 780, side: 'right' },
+    ju4: { name: '치주사', folder: `${G}ju4/`, fallback: `${G}ju4.webp`, x: 330, bottom: -440, w: 780, side: 'right' },
     shop: { name: '진앤키노', known: true, folder: `${G}shop/`, fallback: `${G}ju1.webp`, x: 0, bottom: -2000, w: 10 },
   },
 
@@ -152,7 +158,7 @@ export const GATE = {
       who: 'me',
       text: '…근데 진짜 뭐 하는 곳이지?',
       // 진앤키노 간판 잠깐 강조
-      after: [cam({ zoom: 1.35, x: 112, y: 56, dur: 0.8 }), W(0.9), cam({ zoom: 1, x: 0, dur: 0.6 })],
+      after: [cam({ zoom: 1.35, x: JIN_SIGN[0] * 0.35, y: JIN_SIGN[1] * 0.35, dur: 0.8 }), W(0.9), cam({ zoom: 1, x: 0, dur: 0.6 })],
     },
 
     // ── 점심 메뉴 고르기 ──
@@ -170,6 +176,7 @@ export const GATE = {
       label: 'eat-zzubo',
       who: 'me',
       text: '오렌지치킨 하나 주세요!',
+      before: [{ boxOff: true }, sfx('steps'), bg('zzubo', 0.8), { boxOff: false }],
       after: [
         W(0.3),
         ...lunch(`${G}food-zzubo.webp`, '쯔보 · 오렌지치킨', '치주이가 추천한 쯔보의 오렌지치킨.', [
@@ -183,6 +190,7 @@ export const GATE = {
       label: 'eat-dosmas',
       who: 'me',
       text: '부리또 하나 주세요!',
+      before: [{ boxOff: true }, sfx('steps'), bg('dosmas', 0.8), { boxOff: false }],
       after: [
         W(0.3),
         ...lunch(`${G}food-dosmas.webp`, '도스마스 · 부리또', '치주삼이 추천한 도스마스의 부리또.', [
@@ -196,6 +204,7 @@ export const GATE = {
       label: 'eat-noodle',
       who: 'me',
       text: '여기 라멘 하나 주세요!',
+      before: [{ boxOff: true }, sfx('steps'), bg('noodle', 0.8), { boxOff: false }],
       after: [
         W(0.3),
         ...lunch(`${G}food-noodle.webp`, '면식당 · 라멘', '치주일이 추천한 면식당의 라멘.', [
@@ -209,7 +218,7 @@ export const GATE = {
       label: 'eat-jin',
       who: 'me',
       text: '저기… 혹시 영업하세요?',
-      before: [cam({ zoom: 1.3, x: 96, y: 48, dur: 0.7 })],
+      before: [cam({ zoom: 1.3, x: JIN_SIGN[0] * 0.3, y: JIN_SIGN[1] * 0.3, dur: 0.7 })],
     },
     {
       who: 'shop',

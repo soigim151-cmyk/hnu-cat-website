@@ -1,15 +1,15 @@
 // 미니게임: 선거 홍보물 나눠주기 (학생회관)
-// 안내창 → 3·2·1·START → 25초 안에 홍보물 12장 전달 (실수 3회면 실패)
+// 안내창 → 3·2·1·START → 22초 안에 홍보물 14장 전달 (실수 3회면 실패)
 // 끝나면 onDone('clear' | 'quit')
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { playSfx } from './sfx.js'
 import './FlyerGame.css'
 
-const GOAL = 12
-const TIME = 25
+const GOAL = 14
+const TIME = 22
 const MAX_MISS = 3
 
-const WANT = ['하나 주세요!', '공약집이요?', '저도 받을게요.', '어떤 공약인데요?']
+const WANT = ['하나 주세요!', '공약 포스터요?', '저도 받을게요.', '어떤 공약인데요?']
 const REFUSE = ['지금 바빠요.', '이미 받았어요.', '괜찮습니다.', '다음에 받을게요.']
 
 // 이동 경로 3개: 앞(크고 느림) · 중간 · 뒤(작고 빠름)
@@ -22,10 +22,10 @@ const LANES = [
 // 전달한 수량에 따라 단계가 바뀜
 const stageOf = (n) =>
   n <= 4
-    ? { speed: 1, bubble: 2, max: 4, want: 0.78, fast: 0.06 }
-    : n <= 8
-      ? { speed: 1.2, bubble: 1.5, max: 4, want: 0.68, fast: 0.12 }
-      : { speed: 1.4, bubble: 1.2, max: 5, want: 0.6, fast: 0.18 }
+    ? { speed: 1.1, bubble: 1.8, max: 4, want: 0.72, fast: 0.1 }
+    : n <= 9
+      ? { speed: 1.35, bubble: 1.35, max: 5, want: 0.62, fast: 0.16 }
+      : { speed: 1.55, bubble: 1.1, max: 5, want: 0.55, fast: 0.22 }
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]
 const fmt = (s) => `00:${String(Math.max(0, Math.ceil(s))).padStart(2, '0')}`
