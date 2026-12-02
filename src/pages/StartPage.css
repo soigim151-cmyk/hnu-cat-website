@@ -237,8 +237,13 @@
   cursor: pointer;
   overflow: hidden;
 }
+.cover {
+  /* 화면 크기 기준 단위 (가장자리 글자 · 네모) */
+  --e: clamp(12px, 1.3vw, 26px);
+}
 .cover__stage {
-  --c: min(calc(100vw / 2000), calc(100dvh / 1500));
+  /* 시안(2000 × 1500)에서 그림이 있는 부분(가로 약 1560 · 세로 약 1460)만 화면에 꽉 차게 */
+  --c: min(calc(100vw / 1560), calc(100dvh / 1460));
   position: absolute;
   left: 50%;
   top: 50%;
@@ -248,7 +253,7 @@
 }
 @media (max-aspect-ratio: 4/5) {
   .cover__stage {
-    --c: calc(100vw / 1700);
+    --c: calc(100vw / 1560);
   }
 }
 .cover__layer {
@@ -267,22 +272,22 @@
 }
 .cover__meta {
   position: absolute;
-  top: calc(48 * var(--c));
+  top: calc(var(--e) * 1.8);
   color: #5f8cf7;
-  font-size: calc(20 * var(--c));
+  font-size: max(11px, calc(var(--e) * 0.68));
   font-weight: 600;
   letter-spacing: 0.01em;
+  z-index: 2;
 }
 .cover__meta--l {
-  left: calc(75 * var(--c));
+  left: calc(var(--e) * 3);
 }
 .cover__meta--c {
   left: 50%;
-  top: calc(54 * var(--c));
   transform: translateX(-50%);
 }
 .cover__meta--r {
-  right: calc(75 * var(--c));
+  right: calc(var(--e) * 3);
 }
 .cover__line {
   position: absolute;
@@ -295,16 +300,17 @@
 }
 .cover__sq {
   position: absolute;
-  top: calc(846 * var(--c));
-  width: calc(38 * var(--c));
-  height: calc(38 * var(--c));
+  top: calc(50% + 4vh);
+  width: calc(var(--e) * 1.3);
+  height: calc(var(--e) * 1.3);
   background: #5f8cf7;
+  z-index: 2;
 }
 .cover__sq--l {
-  left: calc(122 * var(--c));
+  left: calc(var(--e) * 3.5);
 }
 .cover__sq--r {
-  left: calc(1822 * var(--c));
+  right: calc(var(--e) * 3.5);
 }
 .cover__arc {
   position: absolute;

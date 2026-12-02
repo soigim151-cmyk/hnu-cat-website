@@ -313,13 +313,14 @@ export default function StartPage({ onEnterCampus }) {
       </div>
       {cover && (
         <div className="cover" ref={coverRef} onClick={startFromCover} role="button" tabIndex={0} aria-label="시작하기">
+          {/* 화면 가장자리에 붙는 요소 (어떤 화면 비율에서도 꽉 차게) */}
+          <span className="cover__meta cover__meta--l">CAMPUS MAP</span>
+          <span className="cover__meta cover__meta--c">HNU</span>
+          <span className="cover__meta cover__meta--r">KIM SOI</span>
+          <i className="cover__sq cover__sq--l" />
+          <i className="cover__sq cover__sq--r" />
           <div className="cover__stage">
-            <span className="cover__meta cover__meta--l">CAMPUS MAP</span>
-            <span className="cover__meta cover__meta--c">HNU</span>
-            <span className="cover__meta cover__meta--r">KIM SOI</span>
             <i className="cover__line" />
-            <i className="cover__sq cover__sq--l" />
-            <i className="cover__sq cover__sq--r" />
             <svg className="cover__arc" viewBox="0 0 2000 1500" aria-hidden="true">
               <defs>
                 <linearGradient id="coverArc" x1="0" y1="0" x2="1" y2="0">
