@@ -232,10 +232,31 @@
 .cover {
   position: absolute;
   inset: 0;
-  z-index: 20;
-  background: #f0ecea;
-  cursor: pointer;
+  z-index: 20; /* 정문 위: 타이틀은 정문 화면에서부터 보임 */
   overflow: hidden;
+  pointer-events: none; /* 정문을 지나기 전에는 휠·터치가 정문으로 */
+}
+.cover.is-in {
+  pointer-events: auto;
+  cursor: pointer;
+}
+/* 정문을 지나면 깔리는 표지 배경 */
+.cover__bg {
+  position: absolute;
+  inset: 0;
+  background: #f0ecea;
+  opacity: 0;
+}
+/* 타이틀 말고는 정문을 지난 뒤 하나씩 추가됨 */
+.cover__meta,
+.cover__line,
+.cover__sq,
+.cover__arc,
+.cover__sub,
+.cover__cat,
+.cover__pop,
+.cover__hint {
+  opacity: 0;
 }
 .cover {
   /* 화면 크기 기준 단위 (가장자리 글자 · 네모) */
@@ -328,7 +349,6 @@
   font-size: max(13px, calc(22 * var(--c)));
   font-weight: 700;
   white-space: nowrap;
-  animation: cover-blink 1.4s ease-in-out infinite alternate;
 }
 @keyframes cover-blink {
   from {

@@ -42,7 +42,7 @@ const GATE = {
   wheelDistance: 800, // 정문을 다 지나는 데 필요한 휠 양 (px)
   touchDistance: 380, // 휴대폰에서 필요한 쓸어 올리기 거리 (px)
 }
-const TITLE_HOLD = 700 // ms: 정문을 지난 뒤 캠퍼스로 넘어가기까지 (예전 타이틀 화면은 표지로 옮김)
+const TITLE_HOLD = 6500 // ms: 정문을 지나 표지가 완성된 뒤 캠퍼스로 자동으로 넘어가기까지
 const SHOW_OLD_TITLE = false // 정문 뒤 예전 타이틀·장식 (표지를 새 디자인으로 바꾸며 끔, 코드는 보관)
 
 // ── 표지 (NEW START 디자인, 2000 × 1500 좌표) ──
@@ -55,7 +55,7 @@ const COVER = [
   { src: 'bubble', x: 1416, y: 453, w: 310, pop: true, float: true },
   { src: 'title', x: 253, y: 614, w: 1439, cls: 'cover__title' },
   { src: 'star-blue', x: 1428, y: 1146, w: 158, pop: true, float: true },
-  { src: 'sub', x: 815, y: 1370, w: 371 },
+  { src: 'sub', x: 815, y: 1370, w: 371, cls: 'cover__sub' },
 ]
 const IS_TOUCH = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
 
@@ -72,55 +72,38 @@ export default function StartPage({ onEnterCampus }) {
   const [entered, setEntered] = useState(false) // 정문을 다 지났는지
   const handleEnterRef = useRef(null)
   const coverRef = useRef(null)
-  const coverOnRef = useRef(true) // 표지가 떠 있는 동안은 정문 스크롤을 막음
-  const [cover, setCover] = useState(true)
+  const coverBgRef = useRef(null)
 
-  // ── 표지: 들어올 때 하나씩 등장 ──
+  // ── 표지: 타이틀은 정문 화면에서부터 보이고, 정문을 지나면 나머지 그림이 하나씩 추가됨 ──
+  const coverPopRef = useRef(null)
   useLayoutEffect(() => {
     const reduce = prefersReducedMotion()
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ delay: 0.15 })
-      tl.from('.cover__meta', { opacity: 0, y: -10, duration: 0.6, stagger: 0.08, ease: 'power2.out' }, 0)
-        .from('.cover__line, .cover__sq', { opacity: 0, duration: 0.8 }, 0.1)
-        .from('.cover__cat', { yPercent: reduce ? 0 : 18, opacity: 0, duration: 0.9, ease: 'power3.out' }, 0.15)
-        .from('.cover__title', { scale: reduce ? 1 : 0.6, opacity: 0, duration: 0.8, ease: 'back.out(1.8)' }, 0.45)
-        .from('.cover__arc', { opacity: 0, duration: 0.8 }, 0.7)
-        .from('.cover__pop', { scale: 0, rotation: -30, opacity: 0, duration: 0.6, ease: 'back.out(2.6)', stagger: 0.08 }, 0.8)
-        .from('.cover__hint', { opacity: 0, y: 8, duration: 0.5 }, 1.4)
+      // 처음: 타이틀만 톡 튀어나옴 (정문 위에)
+      gsap.from('.cover__title', { scale: reduce ? 1 : 0.6, opacity: 0, duration: 0.8, ease: 'back.out(1.8)', delay: 0.3 })
+      const tl = gsap.timeline({ paused: true })
+      tl.to('.cover__meta, .cover__line, .cover__sq, .cover__arc, .cover__sub', { opacity: 1, duration: 0.7, stagger: 0.05 }, 0)
+        .fromTo('.cover__cat', { yPercent: reduce ? 0 : 18, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.9, ease: 'power3.out' }, 0.05)
+        .fromTo('.cover__pop', { scale: 0, rotation: -30, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.6, ease: 'back.out(2.6)', stagger: 0.08 }, 0.4)
+        .to('.cover__hint', { opacity: 1, duration: 0.5 }, 1.1)
       if (!reduce) {
         gsap.utils.toArray('.cover__float').forEach((el, i) => {
-          gsap.to(el, { y: i % 2 ? -10 : 10, rotation: i % 2 ? 5 : -5, duration: 2.2 + (i % 3) * 0.4, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.5 })
+          tl.to(el, { y: i % 2 ? -10 : 10, rotation: i % 2 ? 5 : -5, duration: 2.2 + (i % 3) * 0.4, ease: 'sine.inOut', repeat: -1, yoyo: true }, 1.2)
         })
-        // 고양이: 숨쉬듯 살짝
-        gsap.to('.cover__cat', { y: -8, duration: 2.6, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.2 })
+        tl.to('.cover__cat', { y: -8, duration: 2.6, ease: 'sine.inOut', repeat: -1, yoyo: true }, 1)
       }
+      coverPopRef.current = tl
     }, coverRef)
     return () => ctx.revert()
   }, [])
 
-  // 표지를 누르면: 배경 음악을 틀고 정문으로
-  const startFromCover = () => {
-    if (!coverOnRef.current) return
-    coverOnRef.current = false
+  // 배경 음악: 처음 휠·터치·클릭·키를 누르는 순간 시작 (브라우저가 그 전에는 소리를 막음)
+  const musicRef = useRef(false)
+  const startMusic = () => {
+    if (musicRef.current) return
+    musicRef.current = true
     playBgm('bright', undefined, 1.2)
-    gsap.to(coverRef.current, {
-      opacity: 0,
-      scale: 1.04,
-      duration: prefersReducedMotion() ? 0.2 : 0.6,
-      ease: 'power2.inOut',
-      onComplete: () => setCover(false),
-    })
   }
-  useEffect(() => {
-    const onKey = (e) => {
-      if (coverOnRef.current && (e.key === 'Enter' || e.key === ' ')) {
-        e.preventDefault()
-        startFromCover()
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  })
 
   // ── 정문 들어가기: 휠(터치·키보드)로 정문이 다가오며 사라지고, 안쪽 화면이 나타남 ──
   useLayoutEffect(() => {
@@ -138,6 +121,7 @@ export default function StartPage({ onEnterCampus }) {
         0.62,
       )
       .to(hintRef.current, { opacity: 0, duration: 0.08 }, 0)
+      .fromTo(coverBgRef.current, { opacity: 0 }, { opacity: 1, ease: 'power2.out', duration: 0.36 }, 0.6)
 
     const state = { p: 0 }
     let target = 0
@@ -147,12 +131,14 @@ export default function StartPage({ onEnterCampus }) {
       ease: 'power3.out',
       onUpdate: () => {
         tl.progress(state.p)
+        if (state.p > 0.6 && coverPopRef.current && coverPopRef.current.progress() === 0 && !coverPopRef.current.isActive()) coverPopRef.current.play()
         if (state.p > 0.97 && popRef.current && !popRef.current.isActive() && popRef.current.progress() === 0) popRef.current.play()
         gate.style.visibility = state.p > 0.995 ? 'hidden' : 'visible'
       },
     })
     const advance = (delta) => {
-      if (done || coverOnRef.current) return
+      startMusic()
+      if (done) return
       target = Math.min(1, Math.max(0, target + (reduce && delta > 0 ? 1 : delta)))
       if (target >= 0.6) target = 1 // 정문이 사라지면 나머지(타이틀 등장)는 스크롤을 멈춰도 자동으로
       follow(target)
@@ -177,7 +163,8 @@ export default function StartPage({ onEnterCampus }) {
       lastY = y
     }
     const onKey = (e) => {
-      if (done || coverOnRef.current) return
+      startMusic()
+      if (done) return
       if (['ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) {
         e.preventDefault()
         advance(0.25)
@@ -190,11 +177,13 @@ export default function StartPage({ onEnterCampus }) {
     const root = rootRef.current
     root.addEventListener('wheel', onWheel, { passive: false })
     root.addEventListener('touchstart', onTouchStart, { passive: true })
+    root.addEventListener('pointerdown', startMusic)
     root.addEventListener('touchmove', onTouchMove, { passive: true })
     window.addEventListener('keydown', onKey)
     return () => {
       root.removeEventListener('wheel', onWheel)
       root.removeEventListener('touchstart', onTouchStart)
+      root.removeEventListener('pointerdown', startMusic)
       root.removeEventListener('touchmove', onTouchMove)
       window.removeEventListener('keydown', onKey)
       tl.kill()
@@ -257,7 +246,7 @@ export default function StartPage({ onEnterCampus }) {
     gsap
       .timeline({ defaults: { duration: d, ease: 'power2.inOut' }, onComplete: onEnterCampus })
       .to(titleRef.current, { opacity: 0, scale: 1.05, overwrite: 'auto' }, 0)
-      .to(q('.start__sub, .start__deco, .start__bg'), { opacity: 0 }, 0)
+      .to(q('.start__sub, .start__deco, .start__bg, .cover'), { opacity: 0 }, 0)
   }
   useEffect(() => {
     handleEnterRef.current = handleEnter
@@ -311,8 +300,13 @@ export default function StartPage({ onEnterCampus }) {
       <div className="start__gate-wrap" aria-hidden="true">
         <img ref={gateRef} className="start__gate" src={`${IMG}/gate_v5.webp`} alt="" />
       </div>
-      {cover && (
-        <div className="cover" ref={coverRef} onClick={startFromCover} role="button" tabIndex={0} aria-label="시작하기">
+      {(
+        <div
+          className={`cover${entered ? ' is-in' : ''}`}
+          ref={coverRef}
+          onClick={() => entered && handleEnterRef.current?.()}
+        >
+          <div className="cover__bg" ref={coverBgRef} />
           {/* 화면 가장자리에 붙는 요소 (어떤 화면 비율에서도 꽉 차게) */}
           <span className="cover__meta cover__meta--l">CAMPUS MAP</span>
           <span className="cover__meta cover__meta--c">HNU</span>
@@ -341,7 +335,7 @@ export default function StartPage({ onEnterCampus }) {
                 style={pos(d)}
               />
             ))}
-            <p className="cover__hint">{IS_TOUCH ? '화면을 눌러 시작하기' : '클릭해서 시작하기'}</p>
+            <p className="cover__hint">{IS_TOUCH ? '잠시 후 캠퍼스로 들어가요 · 누르면 바로' : '잠시 후 캠퍼스로 들어가요 · 클릭하면 바로'}</p>
           </div>
         </div>
       )}
