@@ -16,6 +16,7 @@ import { STORY, ITEMS } from '../data/story.js'
 import { QuestBar, Inventory, ItemViewer, Confirm, PlaceNote, Toast } from '../components/StoryUI.jsx'
 import { FinalQuest, Finale } from '../components/Finale.jsx'
 import { m56Gift } from '../data/m56Scene.js'
+import { gateScene } from '../data/gateScene.js'
 import Comic from '../components/Comic.jsx'
 import { COMIC_ON } from '../data/comic.js'
 import { playSfx, playBgm, stopBgm } from '../components/sfx.js'
@@ -147,10 +148,18 @@ export default function CampusPage({ onBack }) {
     return () => window.removeEventListener('pointerdown', wake)
   }, [])
   const resumeRef = useRef({}) // 장소별: 중간에 닫았을 때 다시 시작할 위치
+  const itemsRef = useRef(items)
+  itemsRef.current = items
   const setSelectedBuilding = useCallback((b) => {
     if (!b) return
     playSfx('select')
-    if (DIALOGUES[b.id]) setTalk({ id: b.id, dialog: DIALOGUES[b.id], startAt: resumeRef.current[b.id] })
+    if (DIALOGUES[b.id])
+      setTalk({
+        id: b.id,
+        // 쪽문: 린튼공원에서 참치김밥을 줬는지에 따라 이야기가 달라짐
+        dialog: b.id === 'side-gate' ? gateScene(itemsRef.current.kimbap === 'used') : DIALOGUES[b.id],
+        startAt: resumeRef.current[b.id],
+      })
     else setNote(b)
   }, [])
   // 순서가 아닌 장소를 누름

@@ -27,6 +27,7 @@ const MENU = [
   { text: '쯔보', sub: '오렌지치킨', img: `${G}food-zzubo.webp`, goto: 'eat-zzubo' },
   { text: '도스마스', sub: '부리또', img: `${G}food-dosmas.webp`, goto: 'eat-dosmas' },
   { text: '면식당', sub: '라멘', img: `${G}food-noodle.webp`, goto: 'eat-noodle' },
+  { text: '신전떡볶이', sub: '떡볶이', img: `${G}food-tteok.webp`, goto: 'eat-tteok' },
   { text: '진앤키노', sub: '???', img: `${G}food-jin.webp`, goto: 'eat-jin' },
 ]
 // 밥을 먹었을 때 (점심 완료 화면)
@@ -37,7 +38,10 @@ const lunch = (img, sub, desc, lines, who) => [
   { complete: { sub: `쪽문 4남매를 만나 ${sub.split(' · ')[0]}에서 점심을 먹었다.`, items: ['id-siblings'] } },
 ]
 
-export const GATE = {
+// gave: 린튼공원에서 시유 선배에게 참치김밥을 줬는지
+// → 줬으면 메뉴를 고르지 않고 선배가 추천한 신전떡볶이로 바로 감 (책갈피 획득)
+// → 안 줬으면 신전떡볶이를 포함한 여러 가게 중에서 고름
+export const gateScene = (gave = false) => ({
   place: '쪽문, 점심시간',
   typeSpeed: 35,
   gap: 0.3,
@@ -46,6 +50,7 @@ export const GATE = {
   summary: {
     likes: { ju1: 1 },
     name: '쪽문',
+    get: gave ? ['bookmark'] : undefined, // 건너뛰어도 신전떡볶이에서 책갈피를 주운 것으로
     story: '쪽문 골목에서 메뉴 하나 정하는 데도 진심인 4남매를 만나 맛집을 추천받고, 점심을 해결했다.',
     info: [
       '학교 쪽문 밖 골목에 밥집이 모여 있어요.',
@@ -61,6 +66,7 @@ export const GATE = {
     alley: { src: `${G}bg-jin.webp` }, // 진앤키노(NEW).jpg (4남매가 서 있는 가게 앞)
     // 고른 가게 앞 (점심 먹을 때)
     zzubo: { src: `${G}bg-zzubo.webp` }, // 쯔보.jpg
+    tteok: { src: `${G}bg-sinjeon.webp` }, // 신전 떡볶이.png
     dosmas: { src: `${G}bg-dosmas.webp` }, // 도스마스.jpg
     noodle: { src: `${G}bg-noodle.webp` }, // 면식당.png
   },
@@ -167,8 +173,12 @@ export const GATE = {
       checkpoint: 'menu', // 닫았다가 다시 오면 여기서부터
       setup: ALLEY,
       who: 'me',
-      text: '그래서 밥은 뭘 먹으면 좋을까?',
-      choices: MENU,
+      ...(gave
+        ? {
+            text: '아, 맞다. 시유 선배님이 신전떡볶이 맛있다고 하셨지. 거기 가야겠다!',
+            choices: [{ text: '신전떡볶이로 가기 →', sub: '시유 선배님 추천', img: `${G}food-tteok.webp`, goto: 'eat-tteok' }],
+          }
+        : { text: '그래서 밥은 뭘 먹으면 좋을까?', choices: MENU }),
     },
 
     // 쯔보
@@ -213,6 +223,43 @@ export const GATE = {
         ], 'ju1'),
       ],
     },
+    // 신전떡볶이: 먹고 나오는 길에 고양이 책갈피를 주움
+    {
+      label: 'eat-tteok',
+      who: 'me',
+      text: gave ? '여기가 선배님이 말한 신전떡볶이구나. 떡볶이 하나 주세요!' : '떡볶이 하나 주세요!',
+      before: [{ boxOff: true }, sfx('steps'), bg('tteok', 0.8), { boxOff: false }],
+      after: [
+        W(0.3),
+        {
+          itemGet: {
+            img: `${G}food-tteok.webp`,
+            title: 'LUNCH TIME!',
+            sub: '신전떡볶이 · 떡볶이',
+            desc: gave ? '김시유가 추천해 준 신전떡볶이.' : '쪽문 근처 신전떡볶이.',
+            monologue: (gave
+              ? ['맵고 달고…. 선배님 말대로 진짜 맛있다.', '김밥 드리길 잘했네.']
+              : ['맵고 달고…. 맛있다!', '다음에도 와야겠다.']
+            ).map((text) => ({ text })),
+            saved: '든든하게 점심을 먹었다!',
+          },
+        },
+        sfx('steps'),
+        W(0.6),
+        sfx('pop'),
+        {
+          itemGet: {
+            img: 'talk/bookmark.png',
+            title: 'ITEM GET!',
+            sub: '고양이 책갈피',
+            desc: '가게를 나오는데 바닥에 뭔가 떨어져 있다.',
+            monologue: [{ text: '고양이 그림이 그려진 책갈피네.' }, { text: '누가 흘렸나…? 일단 챙겨 두자.' }],
+            saved: '보관함에 고양이 책갈피를 넣었다!',
+          },
+        },
+        { complete: { sub: '쪽문 4남매를 만나고, 신전떡볶이에서 점심을 먹다가 고양이 책갈피를 주웠다.', items: ['id-siblings', 'bookmark'], get: ['bookmark'] } },
+      ],
+    },
     // 진앤키노: 청소 중이라 쫓겨남 → 다시 고르기
     {
       label: 'eat-jin',
@@ -236,4 +283,6 @@ export const GATE = {
       choices: MENU.filter((m) => m.goto !== 'eat-jin'),
     },
   ],
-}
+})
+
+export const GATE = gateScene(false)

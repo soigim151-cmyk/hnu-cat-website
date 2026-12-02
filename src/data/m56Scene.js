@@ -203,6 +203,59 @@ export const M56 = {
 
 // ── 마지막 퀘스트(고맙다는 말 전하기) 다음: 신전이의 선물 고민 → 책갈피 → 엔딩 크레딧 ──
 // hasBookmark: 린튼공원에서 참치김밥을 건네고 신전떡볶이에서 책갈피를 주웠는지
+// 책갈피가 있을 때: 내가 주운 책갈피를 제안 → 신전이가 발 도장을 찍어 돌려줌
+const BOOKMARK_END = [
+  {
+    who: 'me',
+    text: '음…. 아, 그럼 이 책갈피는 어때요?',
+    before: [cam({ zoom: 1, x: 0, dur: 0.5 })],
+    after: [sfx('give'), prop('bookmark', 'show', { dur: 0.5 }), W(0.4)],
+  },
+  { who: 'me', text: '신전떡볶이에서 나오다가 주웠는데, 고양이 그림이 그려져 있어서 챙겨 뒀거든요.' },
+  { who: 'jeon', text: '…어? 이거.', after: [W(0.8)] },
+  { who: 'jeon', text: '오, 이거 좋다!', before: [pose('jeon', 'smile')], after: [sfx('heart')] },
+  { who: 'jeon', text: '책 펼칠 때마다 우리 생각 한 번씩 해 주겠지?' },
+  { who: 'jeon', text: '그럼 이걸로 할게. 넉넉히 만들어 둘 테니까, 다들 하나씩 가져가.', before: [pose('jeon', 'front')], after: [W(0.6)] },
+  { who: 'jeon', text: '아, 그리고 이건 네 거. 잠깐만 줘 봐.', after: [prop('bookmark', 'pulse'), sfx('stamp'), W(0.5), prop('bookmark', 'pulse')] },
+  {
+    who: 'jeon',
+    text: '자, 내 도장. 첫 번째 책갈피는 특별히 너한테.',
+    after: [
+      prop('bookmark', 'hide', { dur: 0.3 }),
+      {
+        itemGet: {
+          img: `${T}bookmark.png`,
+          title: 'GIFT!',
+          sub: '신전이의 책갈피',
+          desc: '구석에 작은 발 도장이 꾹 찍혀 있다.',
+          monologue: [{ text: '…발 도장?' }, { text: '선배님, 도장이 왜 이렇게 생겼어요?' }],
+          saved: '신전이 선배님께 책갈피를 선물 받았다!',
+        },
+      },
+    ],
+  },
+  { who: 'jeon', text: '비밀. 대선배는 원래 다 그래.', before: [pose('jeon', 'smile')] },
+  {
+    who: 'me',
+    text: '네! 꼭 전할게요, 선배님.',
+    after: [W(0.8), { boxOff: true }, { dark: 2, to: 1 }, bgm(null, { dur: 1.5 }), { finish: 0.6 }],
+  },
+]
+
+// 책갈피가 없을 때: 선물을 정하지 못함 → 신전이가 늘 앉던 자리를 남김
+const PLAIN_END = [
+  { who: 'me', text: '음…. 글쎄요. 저도 잘 모르겠어요.', before: [cam({ zoom: 1, x: 0, dur: 0.5 })] },
+  { who: 'jeon', text: '그렇지? 나도 몰라서 물어본 거야.', after: [W(0.8)] },
+  { who: 'jeon', text: '…그럼 선물 대신 이 자리를 남겨 둘게. 내가 맨날 앉아 있던 여기.' },
+  { who: 'jeon', text: '지나가다 햇볕 좋은 날엔 한 번씩 앉아 줘. 그럼 나도 좋을 것 같아.' },
+  { who: 'me', text: '…꼭 그럴게요, 선배님.', after: [W(0.8)] },
+  {
+    who: 'jeon',
+    text: '고마워. 진짜로.',
+    after: [W(1), { boxOff: true }, hide('jeon', { dur: 2.5 }), W(0.6), { dark: 2, to: 1 }, bgm(null, { dur: 1.5 }), { finish: 0.6 }],
+  },
+]
+
 export const m56Gift = (hasBookmark) => ({
   place: '56주년 기념관 앞',
   typeSpeed: 35,
@@ -224,20 +277,6 @@ export const m56Gift = (hasBookmark) => ({
     { who: 'jeon', text: '근데 말로만 하기엔 좀 아쉽네. 나도 다들한테 고마운 마음을 전하고 싶어.' },
     { who: 'jeon', text: '작은 선물이라도 하나씩 주고 싶은데, 뭘 줘야 할지 모르겠어.' },
     { who: 'jeon', text: '혹시 어떤 걸 주면 친구들이 좋아할까?', after: [cam({ zoom: 1.08, on: 'jeon', dur: 0.8 })] },
-    {
-      who: 'me',
-      text: hasBookmark ? '음…. 아, 그럼 이 책갈피는 어때요?' : '음…. 책갈피는 어때요? 책 펼칠 때마다 생각나게요.',
-      before: [cam({ zoom: 1, x: 0, dur: 0.5 })],
-      after: [sfx('give'), prop('bookmark', 'show', { dur: 0.5 }), W(0.4)],
-    },
-    ...(hasBookmark ? [{ who: 'me', text: '신전떡볶이에서 나오다가 주웠는데, 고양이 그림이 그려져 있어서 챙겨 뒀거든요.' }] : []),
-    { who: 'jeon', text: '오, 이거 좋다!', before: [pose('jeon', 'smile')], after: [sfx('heart')] },
-    { who: 'jeon', text: '책 펼칠 때마다 우리 생각 한 번씩 해 주겠지?' },
-    { who: 'jeon', text: '그럼 이걸로 할게. 넉넉히 만들어 둘 테니까, 다들 하나씩 가져가.', after: [W(0.6)] },
-    {
-      who: 'me',
-      text: '네! 꼭 전할게요, 선배님.',
-      after: [W(0.8), { boxOff: true }, prop('bookmark', 'hide', { dur: 0.6 }), W(0.4), { dark: 2, to: 1 }, bgm(null, { dur: 1.5 }), { finish: 0.6 }],
-    },
+    ...(hasBookmark ? BOOKMARK_END : PLAIN_END),
   ],
 })

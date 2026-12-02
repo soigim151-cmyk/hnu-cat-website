@@ -36,7 +36,7 @@ export const ITEMS = {
   bookmark: {
     name: '고양이 책갈피',
     img: 'talk/bookmark.png',
-    desc: '신전떡볶이에서 나오다가 바닥에서 주운 책갈피. 파란 고양이 그림이 그려져 있다.',
+    desc: '쪽문 신전떡볶이에서 나오다가 바닥에서 주운 책갈피. 파란 고양이 그림이 그려져 있다.',
   },
   kimbap: {
     name: '참치김밥',

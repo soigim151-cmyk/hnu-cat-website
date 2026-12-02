@@ -46,14 +46,13 @@ export const LINTON = {
   listSide: 'right', // 인물이 왼쪽에 있어서 정보 목록은 오른쪽
   summary: {
     name: '린튼공원',
-    story: '시유 선배를 찾다가 커플 이고등 · 턱시혁의 조별 과제 사진 소동에 휘말렸고, 선배와 함께 빠져나와 참치김밥을 건넸다. 추천받은 신전떡볶이에서 나오다 고양이 책갈피를 주웠다.',
+    story: '시유 선배를 찾다가 커플 이고등 · 턱시혁의 조별 과제 사진 소동에 휘말렸고, 선배와 함께 빠져나와 참치김밥을 건넸다. 선배에게 신전떡볶이를 추천받았다.',
     info: [
       '초대 총장인 윌리엄 린튼(한국명 인돈) 선교사를 기리기 위해 그분의 이름을 딴 공원이에요.',
       '바로 옆에 오정못과 울창한 수목, 벤치, 정자가 있어 학생들의 쉼터로 사랑받고 있어요.',
       '동아리, 취업박람회, 축제 프로그램 등 학생 행사가 많이 열려요.',
     ],
     use: ['kimbap'], // 건너뛰면 참치김밥은 전달한 것으로
-    get: ['bookmark'], // (전달했을 때처럼 신전떡볶이에서 주운 책갈피도)
     likes: { siyu: 2, goeun: 1 },
   },
   place: '린튼공원 입구',
@@ -299,8 +298,8 @@ export const LINTON = {
     { who: 'me', text: '아까 좋아하신다고 하셨던 게 기억나서요.' },
     { who: 'siyu', text: '기억해 줬구나. 고마워, 잘 먹을게.', after: [pose('siyu', 'eat', 0.3), W(0.8)] },
     { who: 'siyu', text: '받기만 하면 미안하니까, 나도 하나 알려줄게.', before: [pose('siyu', 'stand')] },
-    { who: 'siyu', text: '혹시 신전떡볶이 가 봤어? 학교 앞에 있는 떡볶이집인데, 거기 진짜 맛있거든.' },
-    { who: 'siyu', text: '출출할 때 가 봐. 김밥 값은 그걸로 퉁 치자.' },
+    { who: 'siyu', text: '혹시 신전떡볶이 가 봤어? 쪽문 근처 떡볶이집인데, 거기 진짜 맛있거든.' },
+    { who: 'siyu', text: '쪽문 쪽에 있어. 점심 먹을 때 가 봐. 김밥 값은 그걸로 퉁 치자.' },
     { who: 'me', text: '신전떡볶이요? 감사합니다, 선배님!' },
     { who: 'siyu', text: '응. 다음엔 11번 건물 쪽으로 와. 린튼공원 가면 시혁이 있으니까.', after: [pose('siyu', 'eat', 0.3)] },
     {
@@ -312,20 +311,7 @@ export const LINTON = {
         hide('siyu', { dur: 0.2, wait: false }),
         show('siyuSide', 'right', { from: 'fade', dur: 0.2 }),
         hide('siyuSide', { to: 'right', dur: 1.1 }),
-      ],
-    },
-    // ── 신전떡볶이: 추천받은 가게에서 간식 → 나오는 길에 책갈피 ──
-    { who: 'me', text: '떡볶이 얘기 들으니까 배고프다. 가 볼까?', after: [
-        W(0.3),
-        black(0.8),
-        sfx('steps'),
-        W(0.8),
-        { itemGet: { img: `${T}tteok.png`, title: 'SNACK TIME!', sub: '신전떡볶이 · 떡볶이', desc: '김시유가 추천해 준 학교 앞 신전떡볶이.', monologue: [{ text: '맵고 달고…. 선배님 말대로 진짜 맛있다.' }, { text: '김밥 드리길 잘했네.' }], saved: '든든하게 먹었다!' } },
-        sfx('steps'),
-        W(0.6),
-        sfx('pop'),
-        { itemGet: { img: `${T}bookmark.png`, title: 'ITEM GET!', sub: '고양이 책갈피', desc: '가게를 나오는데 바닥에 뭔가 떨어져 있다.', monologue: [{ text: '고양이 그림이 그려진 책갈피네.' }, { text: '누가 흘렸나…? 일단 챙겨 두자.' }], saved: '보관함에 고양이 책갈피를 넣었다!' } },
-        { complete: { sub: '시유 선배님께 참치김밥을 전해 드리고, 신전떡볶이에서 고양이 책갈피를 주웠다.', items: ['id-goeun', 'id-sihyuk', 'bookmark'], use: ['kimbap'], get: ['bookmark'] } },
+        { complete: { sub: '시유 선배님께 참치김밥을 전해 드리고, 신전떡볶이를 추천받았다.', items: ['id-goeun', 'id-sihyuk'], use: ['kimbap'] } },
       ],
     },
 
