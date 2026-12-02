@@ -203,7 +203,7 @@ export const M56 = {
 
 // ── 마지막 퀘스트(고맙다는 말 전하기) 다음: 신전이가 준비한 선물(책갈피)을 잃어버림 → 주운 책갈피가 있으면 돌려줌 → 엔딩 크레딧 ──
 // hasBookmark: 린튼공원에서 참치김밥을 건네고 신전떡볶이에서 책갈피를 주웠는지
-// 책갈피가 있을 때: 신전이가 잃어버린 선물(책갈피)을 내가 주워 둠 → 돌려줌 → 발 도장 찍은 첫 번째 책갈피를 받음
+// 책갈피가 있을 때: 신전이가 잃어버린 선물(책갈피)을 내가 주워 둠 → 돌려줌 → 첫 번째 책갈피를 받음
 const BOOKMARK_END = [
   {
     who: 'me',
@@ -215,11 +215,10 @@ const BOOKMARK_END = [
   { who: 'jeon', text: '…어? 이거 맞아! 내 거야!', before: [pose('jeon', 'smile')], after: [sfx('heart')] },
   { who: 'jeon', text: '아, 거기서 떡볶이 냄새 맡다가 떨어뜨렸나 보다.' },
   { who: 'jeon', text: '진짜 고마워. 이걸로 다들한테 제대로 고맙다고 할 수 있겠다.', before: [pose('jeon', 'front')] },
-  { who: 'jeon', text: '넉넉히 만들어 뒀으니까, 다들 하나씩 가져가.', after: [W(0.6)] },
-  { who: 'jeon', text: '아, 그리고 이건 네 거. 잠깐만 줘 봐.', after: [prop('bookmark', 'pulse'), sfx('stamp'), W(0.5), prop('bookmark', 'pulse')] },
+  { who: 'jeon', text: '하나씩 나눠 줘야겠다.', after: [W(0.6)] },
   {
     who: 'jeon',
-    text: '자, 내 도장. 찾아 준 사람한테 주는 첫 번째 책갈피야.',
+    text: '아, 그리고 이건 네 거. 찾아 준 사람한테 주는 첫 번째 책갈피야.',
     after: [
       prop('bookmark', 'hide', { dur: 0.3 }),
       {
@@ -227,14 +226,13 @@ const BOOKMARK_END = [
           img: `${T}bookmark.png`,
           title: 'GIFT!',
           sub: '신전이의 책갈피',
-          desc: '구석에 작은 발 도장이 꾹 찍혀 있다.',
-          monologue: [{ text: '…발 도장?' }, { text: '선배님, 도장이 왜 이렇게 생겼어요?' }],
+          desc: '신전이 선배님이 직접 만든 책갈피.',
+          monologue: [{ text: '선배님이 직접 만든 책갈피….' }, { text: '소중히 써야지.' }],
           saved: '신전이 선배님께 책갈피를 선물 받았다!',
         },
       },
     ],
   },
-  { who: 'jeon', text: '비밀. 대선배는 원래 다 그래.', before: [pose('jeon', 'smile')] },
   {
     who: 'me',
     text: '네! 꼭 전할게요, 선배님.',
