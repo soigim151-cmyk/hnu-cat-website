@@ -253,7 +253,7 @@ export const gateScene = (gave = false) => ({
             title: 'ITEM GET!',
             sub: '고양이 책갈피',
             desc: '가게를 나오는데 바닥에 뭔가 떨어져 있다.',
-            monologue: [{ text: '고양이 그림이 그려진 책갈피네.' }, { text: '누가 흘렸나…? 일단 챙겨 두자.' }],
+            monologue: [{ text: '삼색 고양이 무늬 책갈피네. 귀엽다.' }, { text: '누가 흘렸나…? 일단 챙겨 두자.' }],
             saved: '보관함에 고양이 책갈피를 넣었다!',
           },
         },

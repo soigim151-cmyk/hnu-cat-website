@@ -16,11 +16,11 @@ const bgm = (name, o = {}) => ({ bgm: name, ...o })
 
 // 간판(현수막) 쪽으로 카메라
 const SIGN = cam({ zoom: 1.22, x: -110, y: 100, dur: 1 })
-// 회상 장면 사진 (public/talk/m56/flash1~3.webp 를 올리면 교체, 지금은 갤러리 고양이 사진으로 임시)
+// 회상 장면: 사람들이 남겨 준 물건이 하나씩 (참치김밥 → '괜찮아?' 쪽지 → 우산)
 const FLASH = [
-  { src: `${M}flash1.webp`, fallback: 'images/gallery/cat_05_l.webp', caption: '밥 챙겨 주던 사람' },
-  { src: `${M}flash2.webp`, fallback: 'images/gallery/cat_19_l.webp', caption: '찾아와서 걱정해 주던 사람' },
-  { src: `${M}flash3.webp`, fallback: 'images/gallery/cat_23_l.webp', caption: '우산 씌워 주던 사람' },
+  { src: `${T}kimbap.webp`, object: true },
+  { src: `${M}memo.webp`, object: true },
+  { src: `${M}umbrella.webp`, object: true },
 ]
 // 중간부터 다시 시작할 때 무대
 const STAGE = [bg('m56', 0), show('jeon', { dur: 0 }), cam({ zoom: 1.06, on: 'jeon', dur: 0 }), bgm('bright')]
@@ -161,13 +161,13 @@ export const M56 = {
       checkpoint: 'farewell',
       setup: [bg('m56', 0), show('jeon', { dur: 0 }), cam({ zoom: 1, x: 0, dur: 0 })],
       who: 'jeon',
-      text: '밥 챙겨 주던 사람,',
+      text: '밥 챙겨 주고,',
       // 느리고 슬픈 피아노 · 색감을 따뜻하게 · 회상 장면 하나씩
       before: [bgm('sad', { dur: 3 }), { warm: true, dur: 2, wait: false }, { flash: FLASH[0], dur: 1.2 }],
     },
-    { who: 'jeon', text: '한참을 찾아와서 걱정해 주던 사람,', before: [{ flash: FLASH[1], dur: 1 }] },
-    { who: 'jeon', text: '비 오는 날 우산 씌워 주던 사람….', before: [{ flash: FLASH[2], dur: 1 }] },
-    { who: 'jeon', text: '근데 그 사람들한테 고맙다는 말을 한 번도 제대로 못 했어.', before: [pose('jeon', 'front'), { flash: null, dur: 1.2 }] },
+    { who: 'jeon', text: '찾아와서 걱정해 주고,', before: [{ flash: null, dur: 0.4 }, { flash: FLASH[1], dur: 1 }] },
+    { who: 'jeon', text: '비 오는 날에는 우산도 씌워 주고…. 얼마나 고마운데.', before: [{ flash: null, dur: 0.4 }, { flash: FLASH[2], dur: 1 }] },
+    { who: 'jeon', text: '근데 고맙다는 말을 한 번도 제대로 못 했어.', before: [pose('jeon', 'front'), { flash: null, dur: 1.2 }] },
     { who: 'me', text: '지금이라도 하시면 되죠.' },
     { who: 'jeon', text: '그러게. 그럼… 네가 대신 전해 줄래?', before: [pose('jeon', 'smile')], after: [W(1), cam({ zoom: 1.15, on: 'jeon', dur: 1.4 })] },
     { who: 'jeon', text: '지금까지 나와 함께해 줘서 고마웠다고. 다들 덕분에, 여기서 지내는 게 참 좋았다고.' },
@@ -265,7 +265,7 @@ export const m56Gift = (hasBookmark) => ({
   startBg: 'm56',
   cast: { jeon: { ...M56.cast.jeon, known: true } },
   props: {
-    bookmark: { src: `${T}bookmark.png`, x: -60, bottom: 330, w: 150 }, // 내가 꺼내 보이는 책갈피
+    bookmark: { src: `${T}bookmark.png`, x: -60, bottom: 330, w: 260 }, // 내가 꺼내 보이는 책갈피
   },
   lines: [
     {

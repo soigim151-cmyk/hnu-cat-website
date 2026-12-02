@@ -317,7 +317,6 @@
   width: max(1px, calc(2 * var(--c)));
   height: calc(1145 * var(--c));
   background: #5f8cf7;
-  opacity: 0.8;
 }
 .cover__sq {
   position: absolute;

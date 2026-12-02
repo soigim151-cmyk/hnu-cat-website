@@ -747,7 +747,7 @@ export default function CastScene({ dialog, onClose, startAt }) {
 
         {/* 회상 장면 */}
         {flash && (
-          <div className="cast__flash">
+          <div className={`cast__flash${flash.object ? ' is-object' : ''}`}>
             <img key={flash.src} src={BASE + flash.src} alt="" onError={(e) => flash.fallback && (e.currentTarget.src = BASE + flash.fallback)} />
             {flash.caption && <span className="cast__flash-cap">{flash.caption}</span>}
           </div>

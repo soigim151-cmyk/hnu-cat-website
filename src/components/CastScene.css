@@ -850,6 +850,14 @@
   letter-spacing: 0.08em;
   opacity: 0.9;
 }
+/* 회상: 사진 대신 물건 하나 (참치김밥 · 쪽지 · 우산) */
+.cast__flash.is-object img {
+  max-width: min(46vw, calc(440 * var(--u)));
+  max-height: calc(100dvh - 420 * var(--u));
+  filter: sepia(0.25) saturate(0.95) drop-shadow(0 14px 24px rgba(0, 0, 0, 0.45));
+  -webkit-mask-image: none;
+  mask-image: none;
+}
 @keyframes cast-flash-drift {
   from {
     transform: scale(1.06);
