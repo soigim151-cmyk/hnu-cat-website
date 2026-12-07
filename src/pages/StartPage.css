@@ -54,7 +54,7 @@
 /* 정문을 지난 뒤: 타이틀을 누르면 캠퍼스로 */
 .start__title.is-clickable {
   pointer-events: auto;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transition: filter 0.25s ease;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -238,7 +238,7 @@
 }
 .cover.is-in {
   pointer-events: auto;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 /* 정문을 지나면 깔리는 표지 배경 */
 .cover__bg {

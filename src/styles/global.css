@@ -4,6 +4,9 @@
 @import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 
 :root {
+  /* 마우스 커서: 파란 발바닥 (누를 수 있는 곳은 안쪽이 하늘색) */
+  --cursor-default: url('/cursor-paw.png') 6 6, auto;
+  --cursor-pointer: url('/cursor-paw-hover.png') 6 6, pointer;
   /* 색상 */
   --color-bg: #f1edea;        /* 아이보리 배경 (두 페이지 공통) */
   /* 파랑은 3단계로만 사용 */
@@ -54,5 +57,11 @@ img {
 button {
   font: inherit;
   border: 0;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
+}
+
+/* 화면 전체 기본 커서 */
+html,
+body {
+  cursor: var(--cursor-default);
 }

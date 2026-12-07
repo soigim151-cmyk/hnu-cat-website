@@ -10,7 +10,7 @@
   place-items: center;
   padding: 56px 16px 52px;
   overflow: hidden;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   user-select: none;
   /* 바탕: 파란 망점 */
   background:
@@ -575,7 +575,7 @@
   font-size: clamp(14px, 1.6vw, 22px);
   font-weight: 900;
   box-shadow: 4px 4px 0 #111;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   opacity: 0;
   transition: transform 0.15s;
 }
@@ -617,7 +617,7 @@
   font-size: 14px;
   font-weight: 900;
   box-shadow: 3px 3px 0 #111;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 .cmc__skip:focus-visible {
   outline: 3px solid #fff;

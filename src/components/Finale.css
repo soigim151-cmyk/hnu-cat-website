@@ -90,7 +90,7 @@
   color: #fff;
   font-family: inherit;
   font-size: 16px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 .fq__btn.is-main {
   background: #ffd27a;
@@ -98,7 +98,7 @@
 }
 .fq__btn:disabled {
   opacity: 0.45;
-  cursor: default;
+  cursor: var(--cursor-default);
 }
 .fq__btn:focus-visible {
   outline: 3px solid #ffd27a;
@@ -114,7 +114,7 @@
   background: #000;
   color: #fff;
   font-family: 'Galmuri9', var(--font-base);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   user-select: none;
 }
 .fin__scene {
@@ -268,7 +268,7 @@
   justify-content: center;
   gap: 10px;
   margin-top: 8px;
-  cursor: default;
+  cursor: var(--cursor-default);
 }
 .fin__btn {
   padding: 12px 20px;
@@ -277,7 +277,7 @@
   color: #fff;
   font-family: inherit;
   font-size: 16px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 .fin__btn.is-main {
   background: #ffd27a;

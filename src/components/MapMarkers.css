@@ -11,7 +11,7 @@
   padding: 0;
   background: none;
   border: 0;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transform: translate(-50%, -100%); /* 핀 끝 = 기준점 */
   -webkit-tap-highlight-color: transparent;
 }
@@ -233,7 +233,7 @@
 @media (hover: hover) and (pointer: fine) {
   .map-no {
     pointer-events: auto;
-    cursor: default;
+    cursor: var(--cursor-default);
   }
   .map-no:hover {
     z-index: 1;

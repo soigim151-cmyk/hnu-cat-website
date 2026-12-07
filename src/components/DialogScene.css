@@ -20,7 +20,7 @@
   overflow: hidden;
   overflow: clip; /* 버튼을 눌러도 화면이 스크롤되어 밀리지 않게 */
   background: #000;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   user-select: none;
   font-family: 'Galmuri9', var(--font-base);
   -webkit-font-smoothing: none;
@@ -180,7 +180,7 @@
   background: rgba(0, 0, 0, 0.35);
   color: #fff;
   font-size: 18px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 .dialog__close:focus-visible {
   outline: 2px solid #fff;

@@ -7,7 +7,7 @@
   inset: 0;
   z-index: 40;
   overflow: hidden;
-  cursor: default;
+  cursor: var(--cursor-default);
   user-select: none;
   animation: fg-in 0.5s ease;
 }
@@ -32,7 +32,7 @@
   border: 0;
   background: none;
   transform: translateX(-50%);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   -webkit-tap-highlight-color: transparent;
 }
 .fg__npc img {
@@ -274,7 +274,7 @@
   color: var(--blue-ink);
   font-family: inherit;
   font-size: 18px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transition: transform 0.15s;
 }
 .fg__btn.is-sub {
@@ -364,7 +364,7 @@
   background: rgba(74, 100, 255, 0.86);
   color: #fff;
   transform: translateX(-50%);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   animation: fg-talk 0.35s ease;
 }
 @keyframes fg-talk {
