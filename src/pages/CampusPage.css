@@ -52,14 +52,14 @@
   position: absolute;
   inset: 0;
   z-index: 1; /* 갤러리 띠보다 앞 */
-  cursor: grab;
+  cursor: var(--cursor-default);
   will-change: transform, opacity;
 }
 .campus__stage.is-pointing {
   cursor: var(--cursor-pointer); /* 클릭할 수 있는 건물 위 */
 }
 .campus__stage.is-dragging {
-  cursor: grabbing;
+  cursor: var(--cursor-pointer);
 }
 
 /* 드래그 안내 (캠퍼스 등장 직후 잠깐) */

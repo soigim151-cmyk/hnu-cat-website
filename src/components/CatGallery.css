@@ -68,7 +68,7 @@
   padding: 0;
   border: 0;
   background: rgba(255, 255, 255, 0.12);
-  cursor: zoom-in;
+  cursor: var(--cursor-pointer);
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .gallery__thumb img {
@@ -138,7 +138,7 @@
   justify-content: center;
   padding: 56px clamp(16px, 7vw, 96px);
   background: rgba(8, 8, 8, 0.94);
-  cursor: zoom-out;
+  cursor: var(--cursor-default);
 }
 
 .lightbox__figure {

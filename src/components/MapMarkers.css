@@ -150,7 +150,7 @@
 
 /* 잠긴 장소: 흐리게, 눌러도 열리지 않음 */
 .map-marker.is-locked {
-  cursor: not-allowed;
+  cursor: var(--cursor-default);
 }
 .map-marker.is-locked .map-marker__pin {
   filter: grayscale(1) brightness(1.15);
