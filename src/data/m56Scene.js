@@ -214,7 +214,7 @@ const BOOKMARK_END = [
   { who: 'me', text: '쪽문 신전떡볶이 앞에 떨어져 있어서 챙겨 뒀거든요.' },
   { who: 'jeon', text: '…어? 이거 맞아! 내 거야!', before: [pose('jeon', 'smile')], after: [sfx('heart')] },
   { who: 'jeon', text: '아, 거기서 떡볶이 냄새 맡다가 떨어뜨렸나 보다.' },
-  { who: 'jeon', text: '진짜 고마워. 이걸로 다들한테 제대로 고맙다고 할 수 있겠다.', before: [pose('jeon', 'front')] },
+  { who: 'jeon', text: '진짜 고마워. 이걸로 모두에게 제대로 고맙다고 할 수 있겠다.', before: [pose('jeon', 'front')] },
   { who: 'jeon', text: '하나씩 나눠 줘야겠다.', after: [W(0.6)] },
   {
     who: 'jeon',
