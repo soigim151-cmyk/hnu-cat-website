@@ -108,7 +108,9 @@ export default function CampusPage({ onBack }) {
         )
       } else if (after) showToast({ text: `다음 장소가 열렸어요: ${nameOf(after)}` })
       // 마지막 장소: 지도로 돌아오면 마지막 퀘스트가 이어짐
-      else setTimeout(() => setFinal({ step: 'quest' }), 900)
+      // 책갈피가 있으면: 고맙다는 말을 적는 마지막 퀘스트 → 신전이와 책갈피 이야기 → 엔딩
+      // 책갈피가 없으면: 퀘스트 없이 바로 엔딩 크레딧
+      else setTimeout(() => setFinal(itemsRef.current.bookmark === 'have' ? { step: 'quest' } : { step: 'ending', message: '' }), 900)
     },
     [nextId, stepNow, showToast],
   )
