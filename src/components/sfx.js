@@ -1,6 +1,7 @@
 // 짧은 효과음 (파일 없이 브라우저에서 바로 만들어 냄)
 // 효과음 파일이 생기면 public/sfx/<이름>.mp3 로 올려 바꿔 끼울 수 있게 이름을 맞춰 둠
 let ctx = null
+const VOLUME = 3.2 // 전체 소리 크기 (효과음 + 배경 음악). 1 = 예전 크기
 let master = null // 모든 소리가 지나가는 볼륨 (음소거용)
 let muted = false
 try {
@@ -14,8 +15,16 @@ const audio = () => {
     if (!AC) return null
     ctx = new AC()
     master = ctx.createGain()
-    master.gain.value = muted ? 0 : 1
-    master.connect(ctx.destination)
+    master.gain.value = muted ? 0 : VOLUME
+    // 크게 키워도 소리가 깨지지 않게 압축기를 거쳐 내보냄
+    const comp = ctx.createDynamicsCompressor()
+    comp.threshold.value = -10
+    comp.knee.value = 8
+    comp.ratio.value = 6
+    comp.attack.value = 0.003
+    comp.release.value = 0.2
+    master.connect(comp)
+    comp.connect(ctx.destination)
   }
   if (ctx.state === 'suspended') ctx.resume()
   return ctx
@@ -28,7 +37,7 @@ export function setMuted(m) {
   } catch {
     /* 무시 */
   }
-  if (master) master.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.05)
+  if (master) master.gain.setTargetAtTime(m ? 0 : VOLUME, ctx.currentTime, 0.05)
 }
 
 function tone(c, { freq, to, dur, type = 'sine', vol = 0.12, at = 0 }) {
